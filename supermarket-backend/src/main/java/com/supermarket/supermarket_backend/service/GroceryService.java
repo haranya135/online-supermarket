@@ -14,9 +14,12 @@ public interface GroceryService {
     GroceryResponseDTO getGroceryById(Long id);
 
     GroceryResponseDTO updateGrocery(
-            Long id, GroceryRequestDTO request
-    );
+            Long id, GroceryRequestDTO request);
 
     void deleteGrocery(Long id);
 
+    // New category functionality
+    List<String> getAllCategories();
+
+    List<GroceryResponseDTO> getGroceriesByCategory(String category);
 }

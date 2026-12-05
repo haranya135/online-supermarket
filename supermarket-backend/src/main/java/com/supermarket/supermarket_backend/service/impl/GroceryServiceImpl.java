@@ -132,4 +132,27 @@ public class GroceryServiceImpl implements GroceryService {
 
         groceryRepository.delete(grocery);
     }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<String> getAllCategories() {
+
+        return groceryRepository
+                .findDistinctCategoryByOrderByCategoryAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<GroceryResponseDTO> getGroceriesByCategory(
+            String category) {
+
+        List<Grocery> groceries =
+                groceryRepository.findByCategoryIgnoreCase(category);
+
+        return groceries.stream()
+                .map(this::mapToResponse)
+                .toList();
+    }
+
 }

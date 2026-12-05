@@ -76,4 +76,25 @@ public class GroceryController {
 
         return ResponseEntity.noContent().build();
     }
+
+
+    // GET - Retrieve all distinct categories
+    @GetMapping("/categories")
+    public ResponseEntity<List<String>> getAllCategories() {
+
+        return ResponseEntity.ok(
+                groceryService.getAllCategories()
+        );
+    }
+
+    // GET - Retrieve groceries by category
+    @GetMapping("/category/{category}")
+    public ResponseEntity<List<GroceryResponseDTO>>
+    getGroceriesByCategory(
+            @PathVariable String category) {
+
+        return ResponseEntity.ok(
+                groceryService.getGroceriesByCategory(category)
+        );
+    }
 }
