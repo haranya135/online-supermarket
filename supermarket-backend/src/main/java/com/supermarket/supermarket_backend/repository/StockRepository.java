@@ -5,7 +5,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import org.springframework.data.jpa.repository.Lock;
+
+import jakarta.persistence.LockModeType;
+
 import java.util.List;
+
 import java.util.Optional;
 
 public interface StockRepository
@@ -33,6 +38,17 @@ public interface StockRepository
     WHERE s.grocery.id = :groceryId
     """)
     Long getTotalAvailableStock(
+            @Param("groceryId") Long groceryId
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT s
+        FROM Stock s
+        WHERE s.grocery.id = :groceryId
+        ORDER BY s.id
+    """)
+    List<Stock> findStocksByGroceryIdForUpdate(
             @Param("groceryId") Long groceryId
     );
 

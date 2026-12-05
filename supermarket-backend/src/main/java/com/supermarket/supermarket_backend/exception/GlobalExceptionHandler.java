@@ -106,19 +106,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // 409 - Database constraint conflict
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    public ResponseEntity<ErrorResponse> handleDataIntegrity(
-            DataIntegrityViolationException ex,
-            HttpServletRequest request) {
-
-        return buildError(
-                HttpStatus.CONFLICT,
-                "Database constraint violation",
-                request
-        );
-    }
-
     // 500 - Unexpected error
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneral(
@@ -140,6 +127,19 @@ public class GlobalExceptionHandler {
         return buildError(
                 HttpStatus.BAD_REQUEST,
                 ex.getMessage(),
+                request
+        );
+    }
+
+    // 409 - Database constraint conflict
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrity(
+            DataIntegrityViolationException ex,
+            HttpServletRequest request) {
+
+        return buildError(
+                HttpStatus.CONFLICT,
+                "Database constraint violation",
                 request
         );
     }
