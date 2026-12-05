@@ -25,4 +25,6 @@ public interface CartService {
     );
 
     CartResponseDTO clearCart(String customerId);
+
+    CartResponseDTO refreshCartPrices(String customerId);
 }

@@ -13,4 +13,11 @@ public interface BillingService {
     List<BillingResponseDTO> getBillingHistory(
             String customerId
     );
+
+    BillingResponseDTO getBillForCustomer(
+            Long billingId,
+            String customerId
+    );
+
+    List<BillingResponseDTO> getAllBillingHistory();
 }

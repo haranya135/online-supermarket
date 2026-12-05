@@ -12,6 +12,7 @@ import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,6 +31,7 @@ public class StockController {
     }
 
     // POST - Add Stock
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<StockResponseDTO> addStock(
             @Valid @RequestBody StockRequestDTO request) {
@@ -40,6 +42,7 @@ public class StockController {
     }
 
     // GET - Get All Stocks
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public ResponseEntity<List<StockResponseDTO>> getAllStocks() {
 
@@ -49,6 +52,7 @@ public class StockController {
     }
 
     // GET - Get Stock By ID
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ResponseEntity<StockResponseDTO> getStockById(
             @PathVariable @NotNull Long id) {
@@ -59,6 +63,7 @@ public class StockController {
     }
 
     // GET - Get Stock By Grocery ID
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/grocery/{groceryId}")
     public ResponseEntity<List<StockResponseDTO>> getStocksByGroceryId(
             @PathVariable Long groceryId) {
@@ -69,6 +74,7 @@ public class StockController {
     }
 
     // PUT - Update Stock
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<StockResponseDTO> updateStock(
             @PathVariable Long id,
@@ -80,6 +86,7 @@ public class StockController {
     }
 
     // PATCH - Increase or decrease stock
+    @PreAuthorize("hasRole('ADMIN')")
     @PatchMapping("/{id}/adjust")
     public ResponseEntity<StockResponseDTO> adjustStock(
             @PathVariable Long id,
@@ -91,6 +98,7 @@ public class StockController {
     }
 
     // DELETE - Delete Stock
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteStock(
             @PathVariable Long id) {

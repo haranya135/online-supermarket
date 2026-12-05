@@ -62,7 +62,7 @@ public class StockServiceImpl implements StockService {
 
         String location = request.location().trim();
 
-        if (stockRepository.existsByGroceryIdAndLocationIgnoreCase(
+        if (stockRepository.existsByGrocery_IdAndLocationIgnoreCase(
                 request.groceryId(), location)) {
 
             throw new DuplicateResourceException(
@@ -119,7 +119,7 @@ public class StockServiceImpl implements StockService {
             );
         }
 
-        return stockRepository.findByGroceryId(groceryId)
+        return stockRepository.findByGrocery_Id(groceryId)
                 .stream()
                 .map(this::mapToResponse)
                 .toList();
@@ -140,7 +140,7 @@ public class StockServiceImpl implements StockService {
         String location = request.location().trim();
 
         boolean duplicate =
-                stockRepository.existsByGroceryIdAndLocationIgnoreCaseAndIdNot(
+                stockRepository.existsByGrocery_IdAndLocationIgnoreCaseAndIdNot(
                         stock.getGrocery().getId(), location, id
                 );
 

@@ -1,3 +1,4 @@
+
 package com.supermarket.supermarket_backend.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -7,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -93,6 +95,19 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 406 - Not Acceptable
+    @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
+    public ResponseEntity<ErrorResponse> handleNotAcceptable(
+            HttpMediaTypeNotAcceptableException ex,
+            HttpServletRequest request) {
+
+        return buildError(
+                HttpStatus.NOT_ACCEPTABLE,
+                "The requested response format is not supported",
+                request
+        );
+    }
+
     // 409 - Duplicate Resource
     @ExceptionHandler(DuplicateResourceException.class)
     public ResponseEntity<ErrorResponse> handleDuplicate(
@@ -101,31 +116,6 @@ public class GlobalExceptionHandler {
 
         return buildError(
                 HttpStatus.CONFLICT,
-                ex.getMessage(),
-                request
-        );
-    }
-
-    // 500 - Unexpected error
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handleGeneral(
-            Exception ex,
-            HttpServletRequest request) {
-
-        return buildError(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "An unexpected internal server error occurred",
-                request
-        );
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalArgument(
-            IllegalArgumentException ex,
-            HttpServletRequest request) {
-
-        return buildError(
-                HttpStatus.BAD_REQUEST,
                 ex.getMessage(),
                 request
         );
@@ -144,4 +134,42 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // 409 - Grocery price changed
+    @ExceptionHandler(PriceChangedException.class)
+    public ResponseEntity<ErrorResponse> handlePriceChanged(
+            PriceChangedException ex,
+            HttpServletRequest request) {
+
+        return buildError(
+                HttpStatus.CONFLICT,
+                ex.getMessage(),
+                request
+        );
+    }
+
+    // 400 - Illegal argument
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> handleIllegalArgument(
+            IllegalArgumentException ex,
+            HttpServletRequest request) {
+
+        return buildError(
+                HttpStatus.BAD_REQUEST,
+                ex.getMessage(),
+                request
+        );
+    }
+
+    // 500 - Unexpected error
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> handleGeneral(
+            Exception ex,
+            HttpServletRequest request) {
+
+        return buildError(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected internal server error occurred",
+                request
+        );
+    }
 }

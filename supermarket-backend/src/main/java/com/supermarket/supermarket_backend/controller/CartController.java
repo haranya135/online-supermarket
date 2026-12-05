@@ -7,18 +7,14 @@ import com.supermarket.supermarket_backend.dto.CartResponseDTO;
 import com.supermarket.supermarket_backend.service.CartService;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/carts")
-@CrossOrigin(origins = "http://localhost:4200")
-@Validated
 public class CartController {
 
     private final CartService cartService;
@@ -27,61 +23,75 @@ public class CartController {
         this.cartService = cartService;
     }
 
-    // GET - Get or create active cart
-    @GetMapping("/{customerId}")
+    // GET - Current customer's cart
+    @GetMapping("/me")
     public ResponseEntity<CartResponseDTO> getCart(
-            @PathVariable @NotBlank String customerId) {
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                cartService.getCart(customerId)
+                cartService.getCart(authentication.getName())
         );
     }
 
-    // POST - Add item to cart
-    @PostMapping("/{customerId}/items")
-    public ResponseEntity<CartResponseDTO> addItemToCart(
-            @PathVariable @NotBlank String customerId,
+    // POST - Add item
+    @PostMapping("/me/items")
+    public ResponseEntity<CartResponseDTO> addItem(
+            Authentication authentication,
             @Valid @RequestBody CartItemRequestDTO request) {
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(
-                        cartService.addItemToCart(customerId, request)
-                );
+        return ResponseEntity.ok(
+                cartService.addItemToCart(
+                        authentication.getName(), request
+                )
+        );
     }
 
-    // PUT - Update cart item quantity
-    @PutMapping("/{customerId}/items/{itemId}")
-    public ResponseEntity<CartResponseDTO> updateCartItem(
-            @PathVariable @NotBlank String customerId,
+    // PUT - Update quantity
+    @PutMapping("/me/items/{itemId}")
+    public ResponseEntity<CartResponseDTO> updateItem(
+            Authentication authentication,
             @PathVariable Long itemId,
             @Valid @RequestBody CartItemUpdateDTO request) {
 
         return ResponseEntity.ok(
                 cartService.updateCartItem(
-                        customerId, itemId, request
+                        authentication.getName(), itemId, request
                 )
         );
     }
 
-    // DELETE - Remove an individual cart item
-    @DeleteMapping("/{customerId}/items/{itemId}")
-    public ResponseEntity<CartResponseDTO> removeCartItem(
-            @PathVariable @NotBlank String customerId,
+    // DELETE - Remove one item
+    @DeleteMapping("/me/items/{itemId}")
+    public ResponseEntity<CartResponseDTO> removeItem(
+            Authentication authentication,
             @PathVariable Long itemId) {
 
         return ResponseEntity.ok(
-                cartService.removeCartItem(customerId, itemId)
+                cartService.removeCartItem(
+                        authentication.getName(), itemId
+                )
         );
     }
 
-    // DELETE - Clear entire cart
-    @DeleteMapping("/{customerId}/clear")
+    // DELETE - Clear cart
+    @DeleteMapping("/me/clear")
     public ResponseEntity<CartResponseDTO> clearCart(
-            @PathVariable @NotBlank String customerId) {
+            Authentication authentication) {
 
         return ResponseEntity.ok(
-                cartService.clearCart(customerId)
+                cartService.clearCart(authentication.getName())
+        );
+    }
+
+    // PUT - Refresh cart prices
+    @PutMapping("/me/refresh-prices")
+    public ResponseEntity<CartResponseDTO> refreshPrices(
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                cartService.refreshCartPrices(
+                        authentication.getName()
+                )
         );
     }
 }

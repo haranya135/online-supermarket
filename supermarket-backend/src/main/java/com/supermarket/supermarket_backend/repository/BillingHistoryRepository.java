@@ -18,4 +18,7 @@ public interface BillingHistoryRepository
     List<BillingHistory> findByCustomerIdOrderByCreatedAtDesc(
             String customerId
     );
+
+    @EntityGraph(attributePaths = {"items", "items.grocery"})
+    List<BillingHistory> findAllByOrderByCreatedAtDesc();
 }

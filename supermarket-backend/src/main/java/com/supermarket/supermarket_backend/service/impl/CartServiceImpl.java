@@ -71,6 +71,10 @@ public class CartServiceImpl implements CartService {
         Long availableStock =
                 stockRepository.getTotalAvailableStock(groceryId);
 
+        if (availableStock == null) {
+            availableStock = 0L;
+        }
+
         if (availableStock < quantity) {
 
             throw new IllegalArgumentException(
@@ -274,6 +278,33 @@ public class CartServiceImpl implements CartService {
                 );
 
         cart.getItems().clear();
+
+        return mapCartToResponse(cart);
+    }
+
+    @Override
+    @Transactional
+    public CartResponseDTO refreshCartPrices(String customerId) {
+
+        Cart cart = getOrCreateActiveCart(customerId);
+
+        for (CartItem item : cart.getItems()) {
+
+            Grocery grocery = groceryRepository
+                    .findById(item.getGrocery().getId())
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException(
+                                    "Grocery not found: "
+                                            + item.getGrocery().getId()
+                            )
+                    );
+
+            item.setUnitPrice(grocery.getPrice());
+            item.setGroceryName(grocery.getName());
+            item.calculateTotalPrice();
+        }
+
+        cartRepository.save(cart);
 
         return mapCartToResponse(cart);
     }
