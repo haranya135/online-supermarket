@@ -132,7 +132,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgument(
             IllegalArgumentException ex,

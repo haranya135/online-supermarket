@@ -2,6 +2,8 @@ package com.supermarket.supermarket_backend.repository;
 
 import com.supermarket.supermarket_backend.entity.Stock;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,4 +25,15 @@ public interface StockRepository
     // Check duplicates while updating
     boolean existsByGroceryIdAndLocationIgnoreCaseAndIdNot(
             Long groceryId, String location, Long id);
+
+
+    @Query("""
+    SELECT COALESCE(SUM(s.quantity), 0)
+    FROM Stock s
+    WHERE s.grocery.id = :groceryId
+    """)
+    Long getTotalAvailableStock(
+            @Param("groceryId") Long groceryId
+    );
+
 }
