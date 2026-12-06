@@ -1,0 +1,286 @@
+<div class="min-h-screen bg-gray-50 px-4 py-10 md:px-8">
+
+    <div class="mx-auto max-w-6xl">
+
+        <!-- Page Heading -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">
+                Checkout
+            </h1>
+
+            <p class="mt-2 text-gray-500">
+                Review your order before placing it.
+            </p>
+        </div>
+
+
+        <!-- Loading -->
+        <div *ngIf="isLoading" class="rounded-2xl bg-white py-16 text-center shadow-sm">
+
+            <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-green-200 border-t-green-600">
+            </div>
+
+            <p class="mt-4 text-gray-600">
+                Loading checkout details...
+            </p>
+
+        </div>
+
+
+        <!-- Error -->
+        <div *ngIf="!isLoading && errorMessage" class="mb-6 rounded-xl border border-red-200 bg-red-50 p-4">
+
+            <p class="font-medium text-red-700">
+                {{ errorMessage }}
+            </p>
+
+        </div>
+
+
+        <!-- Success Message -->
+        <div *ngIf="completedBill" class="mb-8 rounded-2xl border border-green-200 bg-green-50 p-6">
+
+            <div class="flex items-start gap-3">
+
+                <span class="text-3xl text-green-600">
+                    ✓
+                </span>
+
+                <div>
+                    <h2 class="text-xl font-bold text-green-800">
+                        Order placed successfully!
+                    </h2>
+
+                    <p class="mt-2 text-green-700">
+                        Thank you for shopping with FreshMart.
+                    </p>
+
+                    <p class="mt-2 text-sm text-green-800">
+                        Order ID: #{{ completedBill.billingId }}
+                    </p>
+
+                    <p class="mt-1 text-sm text-green-800">
+                        Total Paid: ₹{{ completedBill.totalAmount | number:'1.2-2' }}
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Invoice Items -->
+            <div class="mt-6 rounded-xl bg-white p-5">
+
+                <h3 class="mb-4 font-bold text-gray-900">
+                    Order Summary
+                </h3>
+
+                <div *ngFor="let item of completedBill.items"
+                    class="flex justify-between gap-4 border-b border-gray-100 py-3">
+
+                    <div>
+                        <p class="font-semibold text-gray-900">
+                            {{ item.groceryName }}
+                        </p>
+
+                        <p class="text-sm text-gray-500">
+                            {{ item.quantity }} ×
+                            ₹{{ item.unitPrice | number:'1.2-2' }}
+                        </p>
+                    </div>
+
+                    <p class="font-semibold text-gray-900">
+                        ₹{{ item.totalPrice | number:'1.2-2' }}
+                    </p>
+
+                </div>
+
+                <div class="mt-4 flex justify-between">
+                    <span class="font-bold text-gray-900">
+                        Total Amount
+                    </span>
+
+                    <span class="text-xl font-bold text-green-700">
+                        ₹{{ completedBill.totalAmount | number:'1.2-2' }}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="mt-6 flex flex-wrap gap-3">
+
+                <button (click)="goToBillingHistory()"
+                    class="rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">
+                    View My Orders
+                </button>
+
+                <a routerLink="/groceries"
+                    class="rounded-lg border border-green-600 px-6 py-3 font-semibold text-green-700 hover:bg-green-50">
+                    Continue Shopping
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- Checkout Cart -->
+        <div *ngIf="!isLoading && !completedBill && cart" class="grid grid-cols-1 items-start gap-8 lg:grid-cols-3">
+
+            <!-- Cart Items -->
+            <div class="space-y-5 lg:col-span-2">
+
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+
+                    <h2 class="mb-5 text-xl font-bold text-gray-900">
+                        Order Items ({{ totalItems }})
+                    </h2>
+
+                    <div *ngFor="let item of cart.items"
+                        class="flex flex-wrap items-center justify-between gap-4 border-b border-gray-100 py-4 last:border-0">
+
+                        <div>
+                            <h3 class="font-bold text-gray-900">
+                                {{ item.groceryName }}
+                            </h3>
+
+                            <p class="mt-1 text-sm text-gray-500">
+                                Quantity: {{ item.quantity }}
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                ₹{{ item.unitPrice | number:'1.2-2' }}
+                                per {{ item.unit }}
+                            </p>
+                        </div>
+
+                        <p class="font-bold text-green-700">
+                            ₹{{ item.totalPrice | number:'1.2-2' }}
+                        </p>
+
+                    </div>
+
+                    <div *ngIf="cart.items.length === 0" class="py-10 text-center">
+
+                        <p class="text-gray-600">
+                            Your cart is empty.
+                        </p>
+
+                        <a routerLink="/groceries" class="mt-4 inline-block font-semibold text-green-700 underline">
+                            Start Shopping
+                        </a>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Price Update Notice -->
+                <div class="rounded-xl border border-yellow-200 bg-yellow-50 p-5">
+
+                    <h3 class="font-bold text-yellow-900">
+                        Important price information
+                    </h3>
+
+                    <p class="mt-2 text-sm text-yellow-800">
+                        Grocery prices are validated when you place your order.
+                        If a price has changed, refresh your cart prices and
+                        review the updated total before checking out.
+                    </p>
+
+                    <button (click)="refreshPrices()" [disabled]="isRefreshing || cart.items.length === 0"
+                        class="mt-4 rounded-lg bg-yellow-600 px-5 py-3 font-semibold text-white hover:bg-yellow-700 disabled:opacity-50">
+                        {{ isRefreshing ? 'Refreshing...' : 'Refresh Prices' }}
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Order Summary -->
+            <div class="rounded-2xl bg-white p-6 shadow-sm lg:sticky lg:top-6">
+
+                <h2 class="text-xl font-bold text-gray-900">
+                    Order Summary
+                </h2>
+
+                <div class="mt-6 space-y-4">
+
+                    <div class="flex justify-between text-gray-600">
+                        <span>Total Items</span>
+                        <span class="font-semibold text-gray-900">
+                            {{ totalItems }}
+                        </span>
+                    </div>
+
+                    <div class="flex justify-between text-gray-600">
+                        <span>Subtotal</span>
+                        <span class="font-semibold text-gray-900">
+                            ₹{{ cartTotal | number:'1.2-2' }}
+                        </span>
+                    </div>
+
+                    <div class="border-t border-gray-200 pt-4">
+
+                        <div class="flex justify-between">
+                            <span class="font-bold text-gray-900">
+                                Total Amount
+                            </span>
+
+                            <span class="text-xl font-bold text-green-700">
+                                ₹{{ cartTotal | number:'1.2-2' }}
+                            </span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Place Order -->
+                <button (click)="placeOrder()" [disabled]="isCheckingOut || !cart.items.length"
+                    class="mt-8 w-full rounded-lg bg-green-600 px-5 py-4 font-bold text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+                    {{
+                    isCheckingOut
+                    ? 'Placing Order...'
+                    : 'Place Order'
+                    }}
+                </button>
+
+                <a routerLink="/cart"
+                    class="mt-4 block text-center text-sm font-semibold text-green-700 hover:underline">
+                    Return to Cart
+                </a>
+
+                <p class="mt-4 text-center text-xs text-gray-500">
+                    Stock and prices are validated securely during checkout.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- No Cart -->
+        <div *ngIf="!isLoading && !errorMessage && !cart && !completedBill"
+            class="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
+
+            <div class="text-6xl">🛒</div>
+
+            <h2 class="mt-5 text-2xl font-bold text-gray-900">
+                No active cart found
+            </h2>
+
+            <p class="mt-2 text-gray-500">
+                Add some groceries before proceeding to checkout.
+            </p>
+
+            <a routerLink="/groceries"
+                class="mt-6 inline-block rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">
+                Browse Groceries
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

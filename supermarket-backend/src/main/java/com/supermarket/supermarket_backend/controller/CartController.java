@@ -23,16 +23,6 @@ public class CartController {
         this.cartService = cartService;
     }
 
-    // GET - Current customer's cart
-    @GetMapping("/me")
-    public ResponseEntity<CartResponseDTO> getCart(
-            Authentication authentication) {
-
-        return ResponseEntity.ok(
-                cartService.getCart(authentication.getName())
-        );
-    }
-
     // POST - Add item
     @PostMapping("/me/items")
     public ResponseEntity<CartResponseDTO> addItem(
@@ -92,6 +82,23 @@ public class CartController {
                 cartService.refreshCartPrices(
                         authentication.getName()
                 )
+        );
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CartResponseDTO> getCart(
+            Authentication authentication) {
+
+        System.out.println(
+                "Logged-in customer: " + authentication.getName()
+        );
+
+        System.out.println(
+                "Authorities: " + authentication.getAuthorities()
+        );
+
+        return ResponseEntity.ok(
+                cartService.getCart(authentication.getName())
         );
     }
 }

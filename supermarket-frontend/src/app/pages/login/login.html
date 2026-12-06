@@ -1,0 +1,66 @@
+<div class="flex min-h-[75vh] items-center justify-center bg-green-50 px-4 py-12">
+
+    <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
+
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-green-700">
+                Welcome Back!
+            </h1>
+
+            <p class="mt-2 text-gray-500">
+                Login to your FreshMart account.
+            </p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+            <div class="mb-5">
+                <label class="mb-2 block font-medium text-gray-700">
+                    Email Address
+                </label>
+
+                <input type="email" formControlName="email" placeholder="Enter your email"
+                    class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600" />
+
+                <p *ngIf="loginForm.controls.email.touched && loginForm.controls.email.invalid"
+                    class="mt-1 text-sm text-red-600">
+                    Please enter a valid email address.
+                </p>
+            </div>
+
+            <div class="mb-5">
+                <label class="mb-2 block font-medium text-gray-700">
+                    Password
+                </label>
+
+                <input type="password" formControlName="password" placeholder="Enter your password"
+                    class="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-green-600" />
+
+                <p *ngIf="loginForm.controls.password.touched && loginForm.controls.password.invalid"
+                    class="mt-1 text-sm text-red-600">
+                    Password is required.
+                </p>
+            </div>
+
+            <p *ngIf="errorMessage" class="mb-4 text-sm text-red-600">
+                {{ errorMessage }}
+            </p>
+
+            <button type="submit" [disabled]="isLoading"
+                class="w-full rounded-lg bg-green-600 py-3 font-semibold text-white hover:bg-green-700 disabled:opacity-50">
+                {{ isLoading ? 'Logging in...' : 'Login' }}
+            </button>
+
+        </form>
+
+        <p class="mt-6 text-center text-gray-600">
+            Don't have an account?
+
+            <a routerLink="/register" class="font-semibold text-green-700 hover:underline">
+                Register
+            </a>
+        </p>
+
+    </div>
+
+</div>

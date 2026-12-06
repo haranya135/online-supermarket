@@ -1,3 +1,4 @@
+
 package com.supermarket.supermarket_backend.controller;
 
 import com.supermarket.supermarket_backend.dto.BillingResponseDTO;
@@ -39,8 +40,8 @@ public class BillingController {
     // CUSTOMER - View own billing history
     @GetMapping("/my-history")
     @PreAuthorize("hasRole('CUSTOMER')")
-    public ResponseEntity<List<BillingResponseDTO>>
-    getMyBillingHistory(Authentication authentication) {
+    public ResponseEntity<List<BillingResponseDTO>> getMyBillingHistory(
+            Authentication authentication) {
 
         return ResponseEntity.ok(
                 billingService.getBillingHistory(
@@ -78,8 +79,7 @@ public class BillingController {
     // ADMIN - View all bills
     @GetMapping("/admin/all")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<BillingResponseDTO>>
-    getAllBillingHistory() {
+    public ResponseEntity<List<BillingResponseDTO>> getAllBillingHistory() {
 
         return ResponseEntity.ok(
                 billingService.getAllBillingHistory()

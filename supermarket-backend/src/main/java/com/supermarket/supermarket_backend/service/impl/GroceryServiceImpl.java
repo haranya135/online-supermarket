@@ -136,14 +136,6 @@ public class GroceryServiceImpl implements GroceryService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<String> getAllCategories() {
-
-        return groceryRepository
-                .findDistinctCategoryByOrderByCategoryAsc();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<GroceryResponseDTO> getGroceriesByCategory(
             String category) {
 
@@ -153,6 +145,11 @@ public class GroceryServiceImpl implements GroceryService {
         return groceries.stream()
                 .map(this::mapToResponse)
                 .toList();
+    }
+
+    @Override
+    public List<String> getAllCategories() {
+        return groceryRepository.findAllCategories();
     }
 
 }

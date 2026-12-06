@@ -1,0 +1,571 @@
+<div class="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
+
+    <div class="mx-auto max-w-7xl">
+
+        <!-- Header -->
+        <div class="mb-8">
+            <p class="text-sm font-semibold uppercase tracking-wider text-green-700">
+                FreshMart Administration
+            </p>
+
+            <h1 class="mt-2 text-3xl font-bold text-gray-900">
+                Admin Dashboard
+            </h1>
+
+            <p class="mt-2 text-gray-500">
+                Manage groceries, inventory, and customer orders.
+            </p>
+        </div>
+
+        <!-- Messages -->
+        <div *ngIf="successMessage" class="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
+            {{ successMessage }}
+        </div>
+
+        <div *ngIf="errorMessage" class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
+            {{ errorMessage }}
+        </div>
+
+        <!-- Navigation -->
+        <div class="mb-8 flex flex-wrap gap-3">
+
+            <button (click)="setSection('overview')" [class.bg-green-700]="activeSection === 'overview'"
+                [class.text-white]="activeSection === 'overview'" class="rounded-lg border px-5 py-3 font-semibold">
+                Overview
+            </button>
+
+            <button (click)="setSection('groceries')" [class.bg-green-700]="activeSection === 'groceries'"
+                [class.text-white]="activeSection === 'groceries'" class="rounded-lg border px-5 py-3 font-semibold">
+                Groceries
+            </button>
+
+            <button (click)="setSection('stock')" [class.bg-green-700]="activeSection === 'stock'"
+                [class.text-white]="activeSection === 'stock'" class="rounded-lg border px-5 py-3 font-semibold">
+                Stock
+            </button>
+
+            <button (click)="setSection('orders')" [class.bg-green-700]="activeSection === 'orders'"
+                [class.text-white]="activeSection === 'orders'" class="rounded-lg border px-5 py-3 font-semibold">
+                Customer Orders
+            </button>
+
+        </div>
+
+        <div *ngIf="isLoading" class="py-12 text-center text-gray-500">
+            Loading dashboard...
+        </div>
+
+        <!-- OVERVIEW -->
+        <section *ngIf="!isLoading && activeSection === 'overview'">
+
+            <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <p class="text-sm text-gray-500">Total Groceries</p>
+                    <h2 class="mt-3 text-3xl font-bold text-gray-900">
+                        {{ groceries.length }}
+                    </h2>
+                </div>
+
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <p class="text-sm text-gray-500">Stock Records</p>
+                    <h2 class="mt-3 text-3xl font-bold text-gray-900">
+                        {{ stocks.length }}
+                    </h2>
+                </div>
+
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <p class="text-sm text-gray-500">Total Stock Units</p>
+                    <h2 class="mt-3 text-3xl font-bold text-gray-900">
+                        {{ totalStockUnits }}
+                    </h2>
+                </div>
+
+                <div class="rounded-2xl bg-white p-6 shadow-sm">
+                    <p class="text-sm text-gray-500">Total Orders</p>
+                    <h2 class="mt-3 text-3xl font-bold text-gray-900">
+                        {{ bills.length }}
+                    </h2>
+                </div>
+
+            </div>
+
+            <div class="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+                <p class="text-sm text-gray-500">Total Sales</p>
+                <h2 class="mt-2 text-3xl font-bold text-green-700">
+                    {{ totalSales | currency:'INR':'symbol':'1.2-2' }}
+                </h2>
+                <p class="mt-2 text-xs text-gray-500">
+                    Calculated from the bills currently returned by the backend.
+                </p>
+            </div>
+
+        </section>
+
+        <!-- GROCERY MANAGEMENT -->
+        <section *ngIf="!isLoading && activeSection === 'groceries'">
+
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">
+                        Grocery Management
+                    </h2>
+                    <p class="mt-1 text-gray-500">
+                        Add and manage supermarket products.
+                    </p>
+                </div>
+
+            <!-- Grocery Success Message -->
+            <div *ngIf="successMessage" class="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
+            
+                <div class="mb-2 flex items-center gap-2 font-bold">
+                    <span class="text-xl">✓</span>
+                    Grocery Update Confirmation
+                </div>
+            
+                <p class="text-sm leading-6">
+                    {{ successMessage }}
+                </p>
+            
+            </div>
+            
+            <!-- Grocery Error Message -->
+            <div *ngIf="errorMessage" class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
+            
+                {{ errorMessage }}
+            
+            </div>
+
+                <button type="submit" [disabled]="isSaving"
+                    class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+                
+                    {{ isSaving
+                    ? 'Saving...'
+                    : editingGroceryId === null
+                    ? 'Add Grocery'
+                    : 'Update Grocery'
+                    }}
+                
+                </button>
+
+            </div>
+
+            <!-- Grocery Form -->
+            <div *ngIf="showGroceryForm" class="mb-6 rounded-2xl bg-white p-6 shadow-sm">
+
+                <h3 class="mb-5 text-xl font-bold">
+                    {{ editingGroceryId === null ? 'Add New Grocery' : 'Edit Grocery' }}
+                </h3>
+
+                <form (ngSubmit)="saveGrocery()" class="grid gap-4 sm:grid-cols-2">
+
+                    <div>
+                        <label class="mb-2 block font-medium">Grocery Name</label>
+                        <input name="groceryName" [(ngModel)]="groceryForm.name" required maxlength="255"
+                            class="w-full rounded-lg border p-3" placeholder="Example: Basmati Rice">
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block font-medium">Category</label>
+                        <input name="groceryCategory" [(ngModel)]="groceryForm.category" required maxlength="100"
+                            class="w-full rounded-lg border p-3" placeholder="Example: Grains">
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block font-medium">Price (₹)</label>
+                        <input type="number" name="groceryPrice" [(ngModel)]="groceryForm.price" required min="0.01"
+                            step="0.01" class="w-full rounded-lg border p-3" placeholder="85">
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block font-medium">Unit</label>
+                        <input name="groceryUnit" [(ngModel)]="groceryForm.unit" required maxlength="50"
+                            class="w-full rounded-lg border p-3" placeholder="kg, litre, piece">
+                    </div>
+
+                    <div class="flex flex-wrap gap-3 sm:col-span-2">
+
+                        <button type="submit" [disabled]="isSaving"
+                            class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white disabled:opacity-50">
+                            {{ isSaving ? 'Saving...' : 'Save Grocery' }}
+                        </button>
+
+                        <button type="button" (click)="cancelGroceryForm()"
+                            class="rounded-lg bg-gray-100 px-6 py-3 font-semibold text-gray-700">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Grocery Table -->
+            <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+
+                <table class="w-full text-left">
+
+                    <thead class="bg-gray-100 text-sm text-gray-600">
+                        <tr>
+                            <th class="p-4">ID</th>
+                            <th class="p-4">Name</th>
+                            <th class="p-4">Category</th>
+                            <th class="p-4">Price</th>
+                            <th class="p-4">Unit</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr *ngFor="let grocery of groceries" class="border-t">
+
+                            <td class="p-4">{{ grocery.id }}</td>
+                            <td class="p-4 font-semibold">{{ grocery.name }}</td>
+                            <td class="p-4">{{ grocery.category }}</td>
+                            <td class="p-4">
+                                {{ grocery.price | currency:'INR':'symbol':'1.2-2' }}
+                            </td>
+                            <td class="p-4">{{ grocery.unit }}</td>
+
+                            <td class="p-4">
+                                <div class="flex gap-3">
+
+                                    <button (click)="openEditGroceryForm(grocery)" class="font-semibold text-blue-700">
+                                        Edit
+                                    </button>
+
+                                    <button (click)="deleteGrocery(grocery)" class="font-semibold text-red-600">
+                                        Delete
+                                    </button>
+
+                                </div>
+                            </td>
+
+                        </tr>
+
+                        <tr *ngIf="groceries.length === 0">
+                            <td colspan="6" class="p-8 text-center text-gray-500">
+                                No groceries found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- STOCK MANAGEMENT -->
+        <section *ngIf="!isLoading && activeSection === 'stock'">
+
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">
+                        Stock Management
+                    </h2>
+                    <p class="mt-1 text-gray-500">
+                        Manage inventory across supermarket locations.
+                    </p>
+                </div>
+
+                <button (click)="openAddStockForm()"
+                    class="rounded-lg bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
+                    + Add Stock
+                </button>
+
+            </div>
+
+            <!-- Stock Form -->
+            <div *ngIf="showStockForm" class="mb-6 rounded-2xl bg-white p-6 shadow-sm">
+
+                <h3 class="mb-5 text-xl font-bold">
+                    {{ editingStockId === null ? 'Add Stock' : 'Edit Stock' }}
+                </h3>
+
+                <form (ngSubmit)="saveStock()" class="grid gap-4 sm:grid-cols-2">
+
+                    <div>
+                        <label class="mb-2 block font-medium">Grocery</label>
+
+                        <select name="stockGrocery" [(ngModel)]="stockForm.groceryId" required
+                            [disabled]="editingStockId !== null" class="w-full rounded-lg border p-3">
+
+                            <option [ngValue]="0" disabled>
+                                Select grocery
+                            </option>
+
+                            <option *ngFor="let grocery of groceries" [ngValue]="grocery.id">
+                                {{ grocery.name }}
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block font-medium">Location</label>
+                        <input name="stockLocation" [(ngModel)]="stockForm.location" required maxlength="150"
+                            class="w-full rounded-lg border p-3" placeholder="Example: Warehouse A">
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block font-medium">Quantity</label>
+                        <input type="number" name="stockQuantity" [(ngModel)]="stockForm.quantity" required min="0"
+                            step="1" class="w-full rounded-lg border p-3">
+                    </div>
+
+                    <div class="flex flex-wrap items-end gap-3">
+
+                        <button type="submit" [disabled]="isSaving"
+                            class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white disabled:opacity-50">
+                            {{ isSaving ? 'Saving...' : 'Save Stock' }}
+                        </button>
+
+                        <button type="button" (click)="showStockForm = false"
+                            class="rounded-lg bg-gray-100 px-6 py-3 font-semibold">
+                            Cancel
+                        </button>
+
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- Stock Table -->
+            <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+
+                <table class="w-full text-left">
+
+                    <thead class="bg-gray-100 text-sm text-gray-600">
+                        <tr>
+                            <th class="p-4">ID</th>
+                            <th class="p-4">Grocery</th>
+                            <th class="p-4">Location</th>
+                            <th class="p-4">Quantity</th>
+                            <th class="p-4">Last Updated</th>
+                            <th class="p-4">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <ng-container *ngFor="let stock of stocks">
+
+                            <tr class="border-t">
+
+                                <td class="p-4">{{ stock.id }}</td>
+                                <td class="p-4 font-semibold">{{ stock.groceryName }}</td>
+                                <td class="p-4">{{ stock.location }}</td>
+                                <td class="p-4 font-semibold">{{ stock.quantity }}</td>
+                                <td class="p-4 text-sm text-gray-500">
+                                    {{ stock.lastUpdated | date:'medium' }}
+                                </td>
+
+                                <td class="p-4">
+                                    <div class="flex flex-wrap gap-3">
+
+                                        <button (click)="openEditStockForm(stock)" class="font-semibold text-blue-700">
+                                            Edit
+                                        </button>
+
+                                        <button (click)="startStockAdjustment(stock)"
+                                            class="font-semibold text-green-700">
+                                            Adjust
+                                        </button>
+
+                                        <button (click)="deleteStock(stock)" class="font-semibold text-red-600">
+                                            Delete
+                                        </button>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+
+                            <tr *ngIf="adjustmentStockId === stock.id" class="border-t bg-green-50">
+
+                                <td colspan="6" class="p-4">
+
+                                    <div class="flex flex-wrap items-center gap-3">
+
+                                        <label class="font-semibold">
+                                            Stock change:
+                                        </label>
+
+                                        <input type="number" [(ngModel)]="adjustmentChange" name="adjustmentChange"
+                                            class="w-32 rounded-lg border p-2" placeholder="+10 or -5">
+
+                                        <button (click)="applyStockAdjustment(stock)"
+                                            class="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white">
+                                            Apply
+                                        </button>
+
+                                        <button (click)="adjustmentStockId = null"
+                                            class="rounded-lg bg-gray-200 px-4 py-2">
+                                            Cancel
+                                        </button>
+
+                                    </div>
+
+                                </td>
+                            </tr>
+
+                        </ng-container>
+
+                        <tr *ngIf="stocks.length === 0">
+                            <td colspan="6" class="p-8 text-center text-gray-500">
+                                No stock records found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+        <!-- CUSTOMER ORDERS -->
+        <section *ngIf="!isLoading && activeSection === 'orders'">
+
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">
+                    Customer Orders
+                </h2>
+                <p class="mt-1 text-gray-500">
+                    View customer purchases and billing information.
+                </p>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
+
+                <table class="w-full text-left">
+
+                    <thead class="bg-gray-100 text-sm text-gray-600">
+                        <tr>
+                            <th class="p-4">Bill ID</th>
+                            <th class="p-4">Customer</th>
+                            <th class="p-4">Date</th>
+                            <th class="p-4">Items</th>
+                            <th class="p-4">Total Amount</th>
+                            <th class="p-4">Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr *ngFor="let bill of bills" class="border-t">
+
+                            <td class="p-4 font-semibold">
+                                #{{ bill.billingId }}
+                            </td>
+
+                            <td class="p-4">{{ bill.customerId }}</td>
+
+                            <td class="p-4">
+                                {{ bill.createdAt | date:'medium' }}
+                            </td>
+
+                            <td class="p-4">{{ bill.items.length }}</td>
+
+                            <td class="p-4 font-bold text-green-700">
+                                {{ bill.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+                            </td>
+
+                            <td class="p-4">
+                                <button (click)="viewBill(bill)" class="font-semibold text-green-700 hover:underline">
+                                    View Details →
+                                </button>
+                            </td>
+
+                        </tr>
+
+                        <tr *ngIf="bills.length === 0">
+                            <td colspan="6" class="p-8 text-center text-gray-500">
+                                No customer orders found.
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Selected Bill -->
+            <div *ngIf="selectedBill" class="mt-8 rounded-2xl bg-white p-6 shadow-sm">
+
+                <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+                        <h3 class="text-xl font-bold">
+                            Bill #{{ selectedBill.billingId }}
+                        </h3>
+
+                        <p class="mt-1 text-gray-500">
+                            {{ selectedBill.customerId }}
+                        </p>
+
+                        <p class="text-sm text-gray-500">
+                            {{ selectedBill.createdAt | date:'medium' }}
+                        </p>
+                    </div>
+
+                    <button (click)="closeBillDetails()" class="rounded-lg bg-gray-100 px-4 py-2 font-semibold">
+                        Close
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left">
+
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3">Product</th>
+                                <th class="p-3">Quantity</th>
+                                <th class="p-3">Unit Price</th>
+                                <th class="p-3">Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let item of selectedBill.items" class="border-t">
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.groceryName }}
+                                </td>
+
+                                <td class="p-3">{{ item.quantity }}</td>
+
+                                <td class="p-3">
+                                    {{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }}
+                                </td>
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.totalPrice | currency:'INR':'symbol':'1.2-2' }}
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+                    </table>
+
+                </div>
+
+                <div class="mt-6 flex justify-end border-t pt-5">
+                    <div class="text-right">
+                        <p class="text-gray-500">Grand Total</p>
+                        <p class="mt-1 text-2xl font-bold text-green-700">
+                            {{ selectedBill.totalAmount | currency:'INR':'symbol':'1.2-2' }}
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </div>
+</div>

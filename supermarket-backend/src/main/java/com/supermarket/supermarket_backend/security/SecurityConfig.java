@@ -87,16 +87,12 @@ public class SecurityConfig {
 
                 .authenticationProvider(provider)
 
-                // Handle authentication and authorization failures separately
                 .exceptionHandling(exception -> exception
 
-                        // 401 - Missing or invalid authentication
                         .authenticationEntryPoint((request, response, ex) -> {
-
                             response.setStatus(
                                     HttpServletResponse.SC_UNAUTHORIZED
                             );
-
                             response.setContentType("application/json");
                             response.setCharacterEncoding("UTF-8");
 
@@ -105,13 +101,10 @@ public class SecurityConfig {
                             );
                         })
 
-                        // 403 - Authenticated but insufficient permissions
                         .accessDeniedHandler((request, response, ex) -> {
-
                             response.setStatus(
                                     HttpServletResponse.SC_FORBIDDEN
                             );
-
                             response.setContentType("application/json");
                             response.setCharacterEncoding("UTF-8");
 
@@ -121,53 +114,47 @@ public class SecurityConfig {
                         })
                 )
 
+
                 .authorizeHttpRequests(auth -> auth
 
-                        // Allow CORS preflight requests
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
-                        // Public authentication APIs
+                        // Authentication endpoints
                         .requestMatchers("/api/auth/**").permitAll()
 
-                        // Public grocery and category viewing
+                        // Public grocery browsing
                         .requestMatchers(
                                 HttpMethod.GET,
-                                "/api/groceries/**",
-                                "/api/categories/**"
+                                "/api/groceries",
+                                "/api/groceries/**"
                         ).permitAll()
 
-                        // Admin-only grocery management
-                        .requestMatchers("/api/groceries/**")
-                        .hasRole("ADMIN")
-
-                        // Admin-only category management
-                        .requestMatchers("/api/categories/**")
-                        .hasRole("ADMIN")
+                        // Admin-only grocery modifications
+                        .requestMatchers("/api/groceries/**").hasRole("ADMIN")
 
                         // Admin-only stock management
-                        .requestMatchers("/api/stocks/**")
-                        .hasRole("ADMIN")
+                        .requestMatchers("/api/stocks/**").hasRole("ADMIN")
 
-                        // Customer cart APIs
-                        .requestMatchers("/api/carts/**")
-                        .hasRole("CUSTOMER")
+                        // Customer cart operations
+                        .requestMatchers("/api/carts/**").hasRole("CUSTOMER")
 
-                        // Customer checkout and billing history
+                        // Customer billing operations
                         .requestMatchers(
-                                "/api/billing/checkout",
+                                HttpMethod.POST,
+                                "/api/billing/checkout"
+                        ).hasRole("CUSTOMER")
+
+                        .requestMatchers(
+                                HttpMethod.GET,
                                 "/api/billing/my-history",
                                 "/api/billing/my-bill/**"
                         ).hasRole("CUSTOMER")
 
-                        // Admin billing APIs
-                        .requestMatchers("/api/billing/admin/**")
-                        .hasRole("ADMIN")
+                        // Admin billing operations
+                        .requestMatchers("/api/billing/admin/**").hasRole("ADMIN")
 
-                        // Authenticated user profile
-                        .requestMatchers("/api/users/me")
-                        .authenticated()
+                        // User profile
+                        .requestMatchers("/api/users/me").authenticated()
 
-                        // Reject every other unlisted endpoint
+                        // Block everything else
                         .anyRequest().denyAll()
                 )
 
@@ -179,7 +166,6 @@ public class SecurityConfig {
         return http.build();
     }
 
-    // Prevent Spring Boot from registering the JWT filter twice
     @Bean
     public FilterRegistrationBean<JwtAuthenticationFilter>
     jwtAuthenticationFilterRegistration() {

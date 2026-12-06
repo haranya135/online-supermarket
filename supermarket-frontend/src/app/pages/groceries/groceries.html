@@ -1,0 +1,262 @@
+<div class="min-h-screen bg-gray-50">
+
+    <!-- Hero Section -->
+    <section class="bg-green-700 px-6 py-14 text-white">
+        <div class="mx-auto max-w-7xl">
+
+            <p class="mb-3 font-semibold uppercase tracking-wider text-green-200">
+                Welcome to FreshMart
+            </p>
+
+            <h1 class="text-3xl font-bold md:text-5xl">
+                Fresh groceries for your everyday needs.
+            </h1>
+
+            <p class="mt-4 max-w-2xl text-green-100">
+                Explore our grocery collection and find everything you need
+                for your home in one place.
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- Main Content -->
+    <section class="mx-auto max-w-7xl px-6 py-10">
+
+        <!-- Add to Cart Success/Error Message -->
+        <div *ngIf="cartMessage" class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
+            [ngClass]="cartMessageType === 'success'
+                ? 'border-green-200 bg-green-50 text-green-800'
+                : 'border-red-200 bg-red-50 text-red-800'">
+
+            <div class="flex items-center gap-3">
+
+                <span class="text-xl font-bold">
+                    {{ cartMessageType === 'success' ? '✓' : '!' }}
+                </span>
+
+                <p class="font-semibold">
+                    {{ cartMessage }}
+                </p>
+
+            </div>
+
+            <a *ngIf="cartMessageType === 'success'" routerLink="/cart" class="font-bold underline">
+                View Cart
+            </a>
+
+        </div>
+
+
+        <!-- Search Bar -->
+        <div class="mb-8">
+
+            <label class="mb-2 block font-semibold text-gray-700">
+                Search for groceries
+            </label>
+
+            <div class="relative max-w-2xl">
+
+                <input type="text" [(ngModel)]="searchText" (ngModelChange)="onSearchChange()"
+                    placeholder="Search vegetables, fruits, rice..."
+                    class="w-full rounded-xl border border-gray-300 bg-white px-5 py-4 pr-12 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100" />
+
+                <span class="absolute right-5 top-4 text-xl">
+                    🔍
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- Category Filter -->
+        <div class="mb-10">
+
+            <h2 class="mb-4 text-xl font-bold text-gray-900">
+                Shop by Category
+            </h2>
+
+            <div class="flex flex-wrap gap-3">
+
+                <button (click)="onCategoryChange('ALL')" [class.bg-green-600]="selectedCategory === 'ALL'"
+                    [class.text-white]="selectedCategory === 'ALL'" [class.bg-white]="selectedCategory !== 'ALL'"
+                    [class.text-gray-700]="selectedCategory !== 'ALL'"
+                    class="rounded-full border border-gray-200 px-5 py-2 font-medium transition hover:border-green-600">
+                    All Groceries
+                </button>
+
+                <button *ngFor="let category of categories" (click)="onCategoryChange(category)"
+                    [class.bg-green-600]="selectedCategory === category"
+                    [class.text-white]="selectedCategory === category" [class.bg-white]="selectedCategory !== category"
+                    [class.text-gray-700]="selectedCategory !== category"
+                    class="rounded-full border border-gray-200 px-5 py-2 font-medium transition hover:border-green-600">
+                    {{ category }}
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- Grocery Heading -->
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+
+            <div>
+
+                <h2 class="text-2xl font-bold text-gray-900">
+                    Available Groceries
+                </h2>
+
+                <p class="mt-1 text-sm text-gray-500">
+                    Browse our grocery collection.
+                </p>
+
+            </div>
+
+            <button (click)="clearFilters()" class="text-sm font-semibold text-green-700 hover:underline">
+                Clear Filters
+            </button>
+
+        </div>
+
+
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="py-16 text-center">
+
+            <div class="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-green-200 border-t-green-600"></div>
+
+            <p class="mt-4 text-gray-600">
+                Loading groceries...
+            </p>
+
+        </div>
+
+
+        <!-- Error State -->
+        <div *ngIf="!isLoading && errorMessage" class="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
+
+            <p class="font-medium text-red-700">
+                {{ errorMessage }}
+            </p>
+
+            <button (click)="retryLoading()"
+                class="mt-4 rounded-lg bg-red-600 px-5 py-2 font-semibold text-white hover:bg-red-700">
+                Try Again
+            </button>
+
+        </div>
+
+
+        <!-- Grocery Cards -->
+        <div *ngIf="!isLoading && !errorMessage && filteredGroceries.length > 0"
+            class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+
+            <div *ngFor="let grocery of filteredGroceries"
+                class="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+
+                <!-- Product Visual -->
+                <div class="flex h-40 items-center justify-center bg-green-50">
+
+                    <span class="text-7xl">
+                        🛒
+                    </span>
+
+                </div>
+
+
+                <!-- Product Details -->
+                <div class="p-5">
+
+                    <span class="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                        {{ grocery.category }}
+                    </span>
+
+                    <h3 class="mt-4 text-lg font-bold text-gray-900">
+                        {{ grocery.name }}
+                    </h3>
+
+                    <p class="mt-2 text-sm text-gray-500">
+                        Product ID: {{ grocery.id }}
+                    </p>
+
+
+                    <div class="mt-4 flex items-center justify-between">
+
+                        <div>
+
+                            <p class="text-xl font-bold text-green-700">
+                                {{ grocery.price | currency:'INR':'symbol':'1.2-2':'en-IN' }}
+                            </p>
+
+                            <p class="text-sm text-gray-500">
+                                Per {{ grocery.unit }}
+                            </p>
+
+                        </div>
+
+
+                        <!-- Add to Cart Button -->
+                        <button (click)="addToCart(grocery)" [disabled]="addingGroceryId === grocery.id"
+                            class="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50">
+
+                            {{
+                            addingGroceryId === grocery.id
+                            ? 'Adding...'
+                            : 'Add to Cart'
+                            }}
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- No Groceries Available -->
+        <div *ngIf="!isLoading && !errorMessage && groceries.length === 0"
+            class="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
+
+            <div class="text-6xl">🛒</div>
+
+            <h3 class="mt-5 text-xl font-bold text-gray-900">
+                No groceries available
+            </h3>
+
+            <p class="mt-2 text-gray-500">
+                Please check again later.
+            </p>
+
+        </div>
+
+
+        <!-- Search Results Empty State -->
+        <div *ngIf="!isLoading && !errorMessage &&
+                   groceries.length > 0 && filteredGroceries.length === 0"
+            class="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
+
+            <div class="text-6xl">🛍️</div>
+
+            <h3 class="mt-5 text-xl font-bold text-gray-900">
+                No groceries found
+            </h3>
+
+            <p class="mt-2 text-gray-500">
+                Try searching with a different product name or category.
+            </p>
+
+            <button (click)="clearFilters()"
+                class="mt-6 rounded-lg bg-green-600 px-6 py-3 font-semibold text-white hover:bg-green-700">
+                View All Groceries
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
