@@ -1,0 +1,571 @@
+<div class="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
+
+    <div class="mx-auto max-w-7xl">
+
+        <!-- PAGE HEADER -->
+
+        <div class="mb-7 flex flex-wrap items-center justify-between gap-4">
+
+            <div>
+
+                <p class="text-sm font-semibold uppercase tracking-wider text-green-700">
+                    FreshMart Administration
+                </p>
+
+                <h1 class="mt-2 text-3xl font-bold text-gray-900">
+                    Analytics & Reports
+                </h1>
+
+                <p class="mt-2 text-gray-500">
+                    Monitor sales, product performance, inventory and customer purchases.
+                </p>
+
+            </div>
+
+            <a routerLink="/admin"
+                class="rounded-lg border bg-white px-4 py-3 font-semibold text-gray-700 hover:bg-gray-100">
+
+                ← Back to Dashboard
+
+            </a>
+
+        </div>
+
+        <!-- ERROR MESSAGE -->
+
+        <div *ngIf="errorMessage" class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+
+            {{ errorMessage }}
+
+        </div>
+
+        <!-- FILTERS -->
+
+        <section class="mb-6 rounded-2xl bg-white p-5 shadow-sm">
+
+            <h2 class="mb-4 text-lg font-bold text-gray-900">
+                Report filters
+            </h2>
+
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+
+                <label class="text-sm font-medium text-gray-700">
+
+                    Sales grouping
+
+                    <select [(ngModel)]="period" name="period" class="mt-1 w-full rounded-lg border p-3">
+
+                        <option value="DAILY">Daily</option>
+                        <option value="WEEKLY">Weekly</option>
+                        <option value="MONTHLY">Monthly</option>
+
+                    </select>
+
+                </label>
+
+                <label class="text-sm font-medium text-gray-700">
+
+                    From date
+
+                    <input type="date" [(ngModel)]="from" name="from" class="mt-1 w-full rounded-lg border p-3">
+
+                </label>
+
+                <label class="text-sm font-medium text-gray-700">
+
+                    To date
+
+                    <input type="date" [(ngModel)]="to" name="to" class="mt-1 w-full rounded-lg border p-3">
+
+                </label>
+
+                <label class="text-sm font-medium text-gray-700">
+
+                    Low-stock threshold
+
+                    <input type="number" min="0" [(ngModel)]="lowStockThreshold" name="threshold"
+                        class="mt-1 w-full rounded-lg border p-3">
+
+                </label>
+
+                <div class="flex items-end">
+
+                    <button type="button" (click)="loadReports()" [disabled]="isLoading"
+                        class="w-full rounded-lg bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800 disabled:opacity-50">
+
+                        {{ isLoading ? 'Loading...' : 'Apply filters' }}
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <p class="mt-3 text-xs text-gray-500">
+                If dates are left blank, date-based reports use the most recent 30 days.
+                Inventory valuation always uses current stock and current grocery prices.
+            </p>
+
+        </section>
+
+        <!-- LOADING -->
+
+        <div *ngIf="isLoading" class="py-10 text-center text-gray-500">
+
+            Loading analytics...
+
+        </div>
+
+        <ng-container *ngIf="!isLoading">
+
+            <!-- SUMMARY CARDS -->
+
+            <section class="mb-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+                <div class="rounded-2xl bg-white p-5 shadow-sm">
+
+                    <p class="text-sm text-gray-500">
+                        Revenue in selected period
+                    </p>
+
+                    <p class="mt-2 text-2xl font-bold text-green-700">
+                        {{ totalRevenue | currency:'INR':'symbol':'1.2-2' }}
+                    </p>
+
+                </div>
+
+                <div class="rounded-2xl bg-white p-5 shadow-sm">
+
+                    <p class="text-sm text-gray-500">
+                        Orders in selected period
+                    </p>
+
+                    <p class="mt-2 text-2xl font-bold">
+                        {{ totalOrders }}
+                    </p>
+
+                </div>
+
+                <div class="rounded-2xl bg-white p-5 shadow-sm">
+
+                    <p class="text-sm text-gray-500">
+                        Inventory units
+                    </p>
+
+                    <p class="mt-2 text-2xl font-bold">
+                        {{ totalInventoryUnits }}
+                    </p>
+
+                </div>
+
+                <div class="rounded-2xl bg-white p-5 shadow-sm">
+
+                    <p class="text-sm text-gray-500">
+                        Inventory valuation
+                    </p>
+
+                    <p class="mt-2 text-2xl font-bold">
+                        {{ totalInventoryValue | currency:'INR':'symbol':'1.2-2' }}
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- SALES ANALYTICS -->
+
+            <section class="mb-7 rounded-2xl bg-white p-5 shadow-sm">
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+
+                        <h2 class="text-xl font-bold">
+                            Sales analytics
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Revenue and number of orders grouped by {{ period.toLowerCase() }} period.
+                        </p>
+
+                    </div>
+
+                    <button type="button" (click)="download('sales')"
+                        class="rounded-lg border px-4 py-2 font-semibold hover:bg-gray-50">
+
+                        Download CSV
+
+                    </button>
+
+                </div>
+
+                <div *ngIf="sales.length === 0" class="py-6 text-center text-gray-500">
+
+                    No sales found for this date range.
+
+                </div>
+
+                <div *ngFor="let item of sales" class="mb-4">
+
+                    <div class="mb-1 flex flex-wrap justify-between gap-2 text-sm">
+
+                        <span class="font-medium">
+                            {{ item.periodStart | date:'mediumDate' }}
+                        </span>
+
+                        <span class="text-gray-600">
+                            {{ item.orderCount }} orders ·
+                            {{ item.revenue | currency:'INR':'symbol':'1.2-2' }}
+                        </span>
+
+                    </div>
+
+                    <div class="h-3 overflow-hidden rounded-full bg-gray-100">
+
+                        <div class="h-full rounded-full bg-green-600" [style.width.%]="barWidth(item.revenue)">
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- BEST SELLING GROCERIES -->
+
+            <section class="mb-7 rounded-2xl bg-white p-5 shadow-sm">
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+
+                        <h2 class="text-xl font-bold">
+                            Best-selling groceries
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Ranked by units sold in the selected date range.
+                        </p>
+
+                    </div>
+
+                    <button (click)="download('best-selling')"
+                        class="rounded-lg border px-4 py-2 font-semibold hover:bg-gray-50">
+
+                        Download CSV
+
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left text-sm">
+
+                        <thead class="bg-gray-100 text-gray-600">
+
+                            <tr>
+                                <th class="p-3">Grocery</th>
+                                <th class="p-3">Category</th>
+                                <th class="p-3">Units sold</th>
+                                <th class="p-3">Revenue</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let item of bestSelling" class="border-t">
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.groceryName }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.category }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.quantitySold }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.revenue | currency:'INR':'symbol':'1.2-2' }}
+                                </td>
+
+                            </tr>
+
+                            <tr *ngIf="bestSelling.length === 0">
+
+                                <td colspan="4" class="p-6 text-center text-gray-500">
+
+                                    No sales data available.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- LOW STOCK ALERTS -->
+
+            <section class="mb-7 rounded-2xl bg-white p-5 shadow-sm">
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+
+                        <h2 class="text-xl font-bold">
+                            Low-stock alerts
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Stock records at or below {{ lowStockThreshold }} units.
+                        </p>
+
+                    </div>
+
+                    <button (click)="download('low-stock')"
+                        class="rounded-lg border px-4 py-2 font-semibold hover:bg-gray-50">
+
+                        Download CSV
+
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left text-sm">
+
+                        <thead class="bg-gray-100 text-gray-600">
+
+                            <tr>
+                                <th class="p-3">Grocery</th>
+                                <th class="p-3">Location</th>
+                                <th class="p-3">Available</th>
+                                <th class="p-3">Threshold</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let item of lowStock" class="border-t">
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.groceryName }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.location }}
+                                </td>
+
+                                <td class="p-3 font-bold text-red-600">
+                                    {{ item.quantity }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.threshold }}
+                                </td>
+
+                            </tr>
+
+                            <tr *ngIf="lowStock.length === 0">
+
+                                <td colspan="4" class="p-6 text-center text-gray-500">
+
+                                    No low-stock records. Great!
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- INVENTORY VALUATION -->
+
+            <section class="mb-7 rounded-2xl bg-white p-5 shadow-sm">
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+
+                        <h2 class="text-xl font-bold">
+                            Inventory valuation
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Current stock quantity × current grocery selling price.
+                        </p>
+
+                    </div>
+
+                    <button (click)="download('inventory')"
+                        class="rounded-lg border px-4 py-2 font-semibold hover:bg-gray-50">
+
+                        Download CSV
+
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left text-sm">
+
+                        <thead class="bg-gray-100 text-gray-600">
+
+                            <tr>
+                                <th class="p-3">Grocery</th>
+                                <th class="p-3">Unit</th>
+                                <th class="p-3">Unit price</th>
+                                <th class="p-3">Total quantity</th>
+                                <th class="p-3">Inventory value</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let item of inventory" class="border-t">
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.groceryName }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.unit }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.currentUnitPrice | currency:'INR':'symbol':'1.2-2' }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.totalQuantity }}
+                                </td>
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.inventoryValue | currency:'INR':'symbol':'1.2-2' }}
+                                </td>
+
+                            </tr>
+
+                            <tr *ngIf="inventory.length === 0">
+
+                                <td colspan="5" class="p-6 text-center text-gray-500">
+
+                                    No inventory records available.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- CUSTOMER PURCHASE SUMMARIES -->
+
+            <section class="mb-7 rounded-2xl bg-white p-5 shadow-sm">
+
+                <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+
+                    <div>
+
+                        <h2 class="text-xl font-bold">
+                            Customer purchase summaries
+                        </h2>
+
+                        <p class="text-sm text-gray-500">
+                            Customers ranked by total spend in the selected date range.
+                        </p>
+
+                    </div>
+
+                    <button (click)="download('customers')"
+                        class="rounded-lg border px-4 py-2 font-semibold hover:bg-gray-50">
+
+                        Download CSV
+
+                    </button>
+
+                </div>
+
+                <div class="overflow-x-auto">
+
+                    <table class="w-full text-left text-sm">
+
+                        <thead class="bg-gray-100 text-gray-600">
+
+                            <tr>
+                                <th class="p-3">Customer</th>
+                                <th class="p-3">Orders</th>
+                                <th class="p-3">Total spent</th>
+                                <th class="p-3">Last purchase</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr *ngFor="let item of customers" class="border-t">
+
+                                <td class="p-3 font-semibold">
+                                    {{ item.customerId }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.orderCount }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.totalSpent | currency:'INR':'symbol':'1.2-2' }}
+                                </td>
+
+                                <td class="p-3">
+                                    {{ item.lastPurchaseAt | date:'medium' }}
+                                </td>
+
+                            </tr>
+
+                            <tr *ngIf="customers.length === 0">
+
+                                <td colspan="4" class="p-6 text-center text-gray-500">
+
+                                    No customer purchases found.
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </ng-container>
+
+    </div>
+
+</div>

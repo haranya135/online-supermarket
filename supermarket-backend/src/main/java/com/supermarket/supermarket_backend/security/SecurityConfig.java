@@ -133,6 +133,9 @@ public class SecurityConfig {
                         // Admin-only stock management
                         .requestMatchers("/api/stocks/**").hasRole("ADMIN")
 
+                        // Admin analytics and reporting
+                        .requestMatchers("/api/admin/analytics/**").hasRole("ADMIN")
+
                         // Customer cart operations
                         .requestMatchers("/api/carts/**").hasRole("CUSTOMER")
 

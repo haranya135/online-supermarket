@@ -1,8 +1,7 @@
 <div class="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
-
     <div class="mx-auto max-w-7xl">
 
-        <!-- Header -->
+        <!-- HEADER -->
         <div class="mb-8">
             <p class="text-sm font-semibold uppercase tracking-wider text-green-700">
                 FreshMart Administration
@@ -17,45 +16,71 @@
             </p>
         </div>
 
-        <!-- Messages -->
-        <div *ngIf="successMessage" class="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-800">
-            {{ successMessage }}
+        <!-- GLOBAL SUCCESS MESSAGE -->
+        <div *ngIf="successMessage" class="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
+
+            <div class="flex items-start gap-3">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-green-200 font-bold">
+                    ✓
+                </span>
+
+                <div>
+                    <p class="font-bold">Operation Successful!</p>
+                    <p class="mt-1 text-sm leading-6">{{ successMessage }}</p>
+                </div>
+            </div>
         </div>
 
-        <div *ngIf="errorMessage" class="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800">
-            {{ errorMessage }}
+        <!-- GLOBAL ERROR MESSAGE -->
+        <div *ngIf="errorMessage" class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+
+            <div class="flex items-start gap-3">
+                <span class="font-bold">!</span>
+                <p class="text-sm leading-6">{{ errorMessage }}</p>
+            </div>
         </div>
 
-        <!-- Navigation -->
+        <!-- NAVIGATION -->
         <div class="mb-8 flex flex-wrap gap-3">
 
-            <button (click)="setSection('overview')" [class.bg-green-700]="activeSection === 'overview'"
+            <button type="button" (click)="setSection('overview')" [class.bg-green-700]="activeSection === 'overview'"
                 [class.text-white]="activeSection === 'overview'" class="rounded-lg border px-5 py-3 font-semibold">
                 Overview
             </button>
 
-            <button (click)="setSection('groceries')" [class.bg-green-700]="activeSection === 'groceries'"
+            <button type="button" (click)="setSection('groceries')" [class.bg-green-700]="activeSection === 'groceries'"
                 [class.text-white]="activeSection === 'groceries'" class="rounded-lg border px-5 py-3 font-semibold">
                 Groceries
             </button>
 
-            <button (click)="setSection('stock')" [class.bg-green-700]="activeSection === 'stock'"
+            <button type="button" (click)="setSection('stock')" [class.bg-green-700]="activeSection === 'stock'"
                 [class.text-white]="activeSection === 'stock'" class="rounded-lg border px-5 py-3 font-semibold">
                 Stock
             </button>
 
-            <button (click)="setSection('orders')" [class.bg-green-700]="activeSection === 'orders'"
+            <button type="button" (click)="setSection('orders')" [class.bg-green-700]="activeSection === 'orders'"
                 [class.text-white]="activeSection === 'orders'" class="rounded-lg border px-5 py-3 font-semibold">
                 Customer Orders
             </button>
 
+            <a routerLink="/admin/analytics"
+                class="rounded-lg border border-green-200 bg-green-50 px-5 py-3 font-semibold text-green-800 hover:bg-green-100">
+            
+                Analytics & Reports →
+            
+            </a>
+
         </div>
 
+        <!-- LOADING -->
         <div *ngIf="isLoading" class="py-12 text-center text-gray-500">
             Loading dashboard...
         </div>
 
+        <!-- ========================= -->
         <!-- OVERVIEW -->
+        <!-- ========================= -->
+
         <section *ngIf="!isLoading && activeSection === 'overview'">
 
             <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -92,9 +117,11 @@
 
             <div class="mt-6 rounded-2xl bg-white p-6 shadow-sm">
                 <p class="text-sm text-gray-500">Total Sales</p>
+
                 <h2 class="mt-2 text-3xl font-bold text-green-700">
                     {{ totalSales | currency:'INR':'symbol':'1.2-2' }}
                 </h2>
+
                 <p class="mt-2 text-xs text-gray-500">
                     Calculated from the bills currently returned by the backend.
                 </p>
@@ -102,7 +129,10 @@
 
         </section>
 
+        <!-- ========================= -->
         <!-- GROCERY MANAGEMENT -->
+        <!-- ========================= -->
+
         <section *ngIf="!isLoading && activeSection === 'groceries'">
 
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -111,47 +141,20 @@
                     <h2 class="text-2xl font-bold text-gray-900">
                         Grocery Management
                     </h2>
+
                     <p class="mt-1 text-gray-500">
                         Add and manage supermarket products.
                     </p>
                 </div>
 
-            <!-- Grocery Success Message -->
-            <div *ngIf="successMessage" class="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            
-                <div class="mb-2 flex items-center gap-2 font-bold">
-                    <span class="text-xl">✓</span>
-                    Grocery Update Confirmation
-                </div>
-            
-                <p class="text-sm leading-6">
-                    {{ successMessage }}
-                </p>
-            
-            </div>
-            
-            <!-- Grocery Error Message -->
-            <div *ngIf="errorMessage" class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700">
-            
-                {{ errorMessage }}
-            
-            </div>
-
-                <button type="submit" [disabled]="isSaving"
-                    class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
-                
-                    {{ isSaving
-                    ? 'Saving...'
-                    : editingGroceryId === null
-                    ? 'Add Grocery'
-                    : 'Update Grocery'
-                    }}
-                
+                <button type="button" (click)="openAddGroceryForm()"
+                    class="rounded-lg bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
+                    + Add Grocery
                 </button>
 
             </div>
 
-            <!-- Grocery Form -->
+            <!-- GROCERY FORM -->
             <div *ngIf="showGroceryForm" class="mb-6 rounded-2xl bg-white p-6 shadow-sm">
 
                 <h3 class="mb-5 text-xl font-bold">
@@ -162,24 +165,28 @@
 
                     <div>
                         <label class="mb-2 block font-medium">Grocery Name</label>
+
                         <input name="groceryName" [(ngModel)]="groceryForm.name" required maxlength="255"
                             class="w-full rounded-lg border p-3" placeholder="Example: Basmati Rice">
                     </div>
 
                     <div>
                         <label class="mb-2 block font-medium">Category</label>
+
                         <input name="groceryCategory" [(ngModel)]="groceryForm.category" required maxlength="100"
                             class="w-full rounded-lg border p-3" placeholder="Example: Grains">
                     </div>
 
                     <div>
                         <label class="mb-2 block font-medium">Price (₹)</label>
+
                         <input type="number" name="groceryPrice" [(ngModel)]="groceryForm.price" required min="0.01"
                             step="0.01" class="w-full rounded-lg border p-3" placeholder="85">
                     </div>
 
                     <div>
                         <label class="mb-2 block font-medium">Unit</label>
+
                         <input name="groceryUnit" [(ngModel)]="groceryForm.unit" required maxlength="50"
                             class="w-full rounded-lg border p-3" placeholder="kg, litre, piece">
                     </div>
@@ -191,17 +198,16 @@
                             {{ isSaving ? 'Saving...' : 'Save Grocery' }}
                         </button>
 
-                        <button type="button" (click)="cancelGroceryForm()"
-                            class="rounded-lg bg-gray-100 px-6 py-3 font-semibold text-gray-700">
+                        <button type="button" (click)="cancelGroceryForm()" [disabled]="isSaving"
+                            class="rounded-lg bg-gray-100 px-6 py-3 font-semibold text-gray-700 disabled:opacity-50">
                             Cancel
                         </button>
 
                     </div>
-
                 </form>
             </div>
 
-            <!-- Grocery Table -->
+            <!-- GROCERY TABLE -->
             <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
 
                 <table class="w-full text-left">
@@ -224,19 +230,23 @@
                             <td class="p-4">{{ grocery.id }}</td>
                             <td class="p-4 font-semibold">{{ grocery.name }}</td>
                             <td class="p-4">{{ grocery.category }}</td>
+
                             <td class="p-4">
                                 {{ grocery.price | currency:'INR':'symbol':'1.2-2' }}
                             </td>
+
                             <td class="p-4">{{ grocery.unit }}</td>
 
                             <td class="p-4">
                                 <div class="flex gap-3">
 
-                                    <button (click)="openEditGroceryForm(grocery)" class="font-semibold text-blue-700">
+                                    <button type="button" (click)="openEditGroceryForm(grocery)"
+                                        class="font-semibold text-blue-700">
                                         Edit
                                     </button>
 
-                                    <button (click)="deleteGrocery(grocery)" class="font-semibold text-red-600">
+                                    <button type="button" (click)="deleteGrocery(grocery)" [disabled]="isSaving"
+                                        class="font-semibold text-red-600">
                                         Delete
                                     </button>
 
@@ -257,28 +267,33 @@
 
         </section>
 
+        <!-- ========================= -->
         <!-- STOCK MANAGEMENT -->
+        <!-- ========================= -->
+
         <section *ngIf="!isLoading && activeSection === 'stock'">
 
+            <!-- STOCK HEADER -->
             <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
 
                 <div>
                     <h2 class="text-2xl font-bold text-gray-900">
                         Stock Management
                     </h2>
+
                     <p class="mt-1 text-gray-500">
                         Manage inventory across supermarket locations.
                     </p>
                 </div>
 
-                <button (click)="openAddStockForm()"
+                <button type="button" (click)="openAddStockForm()"
                     class="rounded-lg bg-green-700 px-5 py-3 font-semibold text-white hover:bg-green-800">
                     + Add Stock
                 </button>
 
             </div>
 
-            <!-- Stock Form -->
+            <!-- STOCK FORM -->
             <div *ngIf="showStockForm" class="mb-6 rounded-2xl bg-white p-6 shadow-sm">
 
                 <h3 class="mb-5 text-xl font-bold">
@@ -306,12 +321,14 @@
 
                     <div>
                         <label class="mb-2 block font-medium">Location</label>
+
                         <input name="stockLocation" [(ngModel)]="stockForm.location" required maxlength="150"
                             class="w-full rounded-lg border p-3" placeholder="Example: Warehouse A">
                     </div>
 
                     <div>
                         <label class="mb-2 block font-medium">Quantity</label>
+
                         <input type="number" name="stockQuantity" [(ngModel)]="stockForm.quantity" required min="0"
                             step="1" class="w-full rounded-lg border p-3">
                     </div>
@@ -319,12 +336,20 @@
                     <div class="flex flex-wrap items-end gap-3">
 
                         <button type="submit" [disabled]="isSaving"
-                            class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white disabled:opacity-50">
-                            {{ isSaving ? 'Saving...' : 'Save Stock' }}
+                            class="rounded-lg bg-green-700 px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50">
+
+                            {{
+                            isSaving
+                            ? 'Saving...'
+                            : editingStockId === null
+                            ? 'Add Stock'
+                            : 'Update Stock'
+                            }}
+
                         </button>
 
-                        <button type="button" (click)="showStockForm = false"
-                            class="rounded-lg bg-gray-100 px-6 py-3 font-semibold">
+                        <button type="button" (click)="cancelStockForm()" [disabled]="isSaving"
+                            class="rounded-lg bg-gray-100 px-6 py-3 font-semibold disabled:opacity-50">
                             Cancel
                         </button>
 
@@ -333,7 +358,7 @@
                 </form>
             </div>
 
-            <!-- Stock Table -->
+            <!-- STOCK TABLE -->
             <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
 
                 <table class="w-full text-left">
@@ -356,9 +381,17 @@
                             <tr class="border-t">
 
                                 <td class="p-4">{{ stock.id }}</td>
-                                <td class="p-4 font-semibold">{{ stock.groceryName }}</td>
+
+                                <td class="p-4 font-semibold">
+                                    {{ stock.groceryName }}
+                                </td>
+
                                 <td class="p-4">{{ stock.location }}</td>
-                                <td class="p-4 font-semibold">{{ stock.quantity }}</td>
+
+                                <td class="p-4 font-semibold">
+                                    {{ stock.quantity }}
+                                </td>
+
                                 <td class="p-4 text-sm text-gray-500">
                                     {{ stock.lastUpdated | date:'medium' }}
                                 </td>
@@ -366,16 +399,18 @@
                                 <td class="p-4">
                                     <div class="flex flex-wrap gap-3">
 
-                                        <button (click)="openEditStockForm(stock)" class="font-semibold text-blue-700">
+                                        <button type="button" (click)="openEditStockForm(stock)" [disabled]="isSaving"
+                                            class="font-semibold text-blue-700">
                                             Edit
                                         </button>
 
-                                        <button (click)="startStockAdjustment(stock)"
-                                            class="font-semibold text-green-700">
+                                        <button type="button" (click)="startStockAdjustment(stock)"
+                                            [disabled]="isSaving" class="font-semibold text-green-700">
                                             Adjust
                                         </button>
 
-                                        <button (click)="deleteStock(stock)" class="font-semibold text-red-600">
+                                        <button type="button" (click)="deleteStock(stock)" [disabled]="isSaving"
+                                            class="font-semibold text-red-600">
                                             Delete
                                         </button>
 
@@ -384,6 +419,7 @@
 
                             </tr>
 
+                            <!-- STOCK ADJUSTMENT ROW -->
                             <tr *ngIf="adjustmentStockId === stock.id" class="border-t bg-green-50">
 
                                 <td colspan="6" class="p-4">
@@ -395,15 +431,19 @@
                                         </label>
 
                                         <input type="number" [(ngModel)]="adjustmentChange" name="adjustmentChange"
-                                            class="w-32 rounded-lg border p-2" placeholder="+10 or -5">
+                                            [disabled]="isSaving" class="w-32 rounded-lg border p-2"
+                                            placeholder="+10 or -5">
 
-                                        <button (click)="applyStockAdjustment(stock)"
-                                            class="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white">
-                                            Apply
+                                        <button type="button" (click)="applyStockAdjustment(stock)"
+                                            [disabled]="isSaving"
+                                            class="rounded-lg bg-green-700 px-4 py-2 font-semibold text-white disabled:opacity-50">
+
+                                            {{ isSaving ? 'Applying...' : 'Apply' }}
+
                                         </button>
 
-                                        <button (click)="adjustmentStockId = null"
-                                            class="rounded-lg bg-gray-200 px-4 py-2">
+                                        <button type="button" (click)="cancelStockAdjustment()" [disabled]="isSaving"
+                                            class="rounded-lg bg-gray-200 px-4 py-2 disabled:opacity-50">
                                             Cancel
                                         </button>
 
@@ -426,18 +466,23 @@
 
         </section>
 
+        <!-- ========================= -->
         <!-- CUSTOMER ORDERS -->
+        <!-- ========================= -->
+
         <section *ngIf="!isLoading && activeSection === 'orders'">
 
             <div class="mb-6">
                 <h2 class="text-2xl font-bold text-gray-900">
                     Customer Orders
                 </h2>
+
                 <p class="mt-1 text-gray-500">
                     View customer purchases and billing information.
                 </p>
             </div>
 
+            <!-- BILLING TABLE -->
             <div class="overflow-x-auto rounded-2xl bg-white shadow-sm">
 
                 <table class="w-full text-left">
@@ -474,7 +519,8 @@
                             </td>
 
                             <td class="p-4">
-                                <button (click)="viewBill(bill)" class="font-semibold text-green-700 hover:underline">
+                                <button type="button" (click)="viewBill(bill)"
+                                    class="font-semibold text-green-700 hover:underline">
                                     View Details →
                                 </button>
                             </td>
@@ -491,7 +537,7 @@
                 </table>
             </div>
 
-            <!-- Selected Bill -->
+            <!-- SELECTED BILL DETAILS -->
             <div *ngIf="selectedBill" class="mt-8 rounded-2xl bg-white p-6 shadow-sm">
 
                 <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -510,7 +556,8 @@
                         </p>
                     </div>
 
-                    <button (click)="closeBillDetails()" class="rounded-lg bg-gray-100 px-4 py-2 font-semibold">
+                    <button type="button" (click)="closeBillDetails()"
+                        class="rounded-lg bg-gray-100 px-4 py-2 font-semibold">
                         Close
                     </button>
 
@@ -551,18 +598,19 @@
 
                         </tbody>
                     </table>
-
                 </div>
 
                 <div class="mt-6 flex justify-end border-t pt-5">
+
                     <div class="text-right">
                         <p class="text-gray-500">Grand Total</p>
+
                         <p class="mt-1 text-2xl font-bold text-green-700">
                             {{ selectedBill.totalAmount | currency:'INR':'symbol':'1.2-2' }}
                         </p>
                     </div>
-                </div>
 
+                </div>
             </div>
 
         </section>

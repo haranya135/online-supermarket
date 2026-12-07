@@ -1,15 +1,9 @@
-
-import { forkJoin } from 'rxjs';
-import { finalize } from 'rxjs/operators';
-
-import {
-  Component,
-  OnInit,
-  ChangeDetectorRef
-} from '@angular/core';
-
+import { RouterLink } from '@angular/router';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { forkJoin } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 
 import {
   Grocery,
@@ -32,14 +26,10 @@ type AdminSection = 'overview' | 'groceries' | 'stock' | 'orders';
 @Component({
   selector: 'app-admin-dashboard',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './admin-dashboard.html'
 })
 export class AdminDashboardComponent implements OnInit {
-
-  // -------------------------
-  // DASHBOARD SECTION
-  // -------------------------
 
   activeSection: AdminSection = 'overview';
 
@@ -55,6 +45,24 @@ export class AdminDashboardComponent implements OnInit {
   errorMessage = '';
   successMessage = '';
 
+  // Grocery management
+  showGroceryForm = false;
+  editingGroceryId: number | null = null;
+
+  groceryForm: GroceryRequest = this.emptyGroceryForm();
+
+  grocerySearchTerm = '';
+  selectedGroceryCategory = 'ALL';
+
+  // Stock management
+  showStockForm = false;
+  editingStockId: number | null = null;
+
+  stockForm: StockRequest = this.emptyStockForm();
+
+  adjustmentStockId: number | null = null;
+  adjustmentChange = 0;
+
   constructor(
     private groceryService: AdminGroceryService,
     private stockService: AdminStockService,
@@ -67,16 +75,8 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   // -------------------------
-  // GROCERY FORM
+  // EMPTY FORMS
   // -------------------------
-
-  showGroceryForm = false;
-  editingGroceryId: number | null = null;
-
-  groceryForm: GroceryRequest = this.emptyGroceryForm();
-
-  grocerySearchTerm = '';
-  selectedGroceryCategory = 'ALL';
 
   private emptyGroceryForm(): GroceryRequest {
     return {
@@ -87,18 +87,6 @@ export class AdminDashboardComponent implements OnInit {
     };
   }
 
-  // -------------------------
-  // STOCK FORM
-  // -------------------------
-
-  showStockForm = false;
-  editingStockId: number | null = null;
-
-  stockForm: StockRequest = this.emptyStockForm();
-
-  adjustmentStockId: number | null = null;
-  adjustmentChange = 0;
-
   private emptyStockForm(): StockRequest {
     return {
       groceryId: 0,
@@ -108,14 +96,12 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   // -------------------------
-  // DASHBOARD LOADING
+  // SECTION NAVIGATION
   // -------------------------
 
   setSection(section: AdminSection): void {
     this.activeSection = section;
-
-    this.errorMessage = '';
-    this.successMessage = '';
+    this.clearMessages();
 
     if (section === 'overview') {
       this.loadDashboard();
@@ -129,40 +115,62 @@ export class AdminDashboardComponent implements OnInit {
     }
   }
 
+  // -------------------------
+  // DASHBOARD OVERVIEW
+  // -------------------------
+
   loadDashboard(): void {
     this.isLoading = true;
     this.errorMessage = '';
+    this.cdr.detectChanges();
 
     forkJoin({
       groceries: this.groceryService.getAllGroceries(),
       stocks: this.stockService.getAllStocks(),
       bills: this.billingService.getAllBills()
     })
-    .pipe(
-      finalize(() => {
-        this.isLoading = false;
-        this.cdr.detectChanges();
-      })
-    )
-    .subscribe({
-      next: (data) => {
-        this.groceries = data.groceries ?? [];
-        this.stocks = data.stocks ?? [];
-        this.bills = data.bills ?? [];
-      },
-      error: (error) => {
-        console.error('Dashboard loading failed:', error);
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: data => {
+          this.groceries = data.groceries ?? [];
+          this.stocks = data.stocks ?? [];
+          this.bills = data.bills ?? [];
+          this.cdr.detectChanges();
+        },
+        error: error => {
+          console.error('Dashboard API error:', error);
 
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'Unable to load dashboard data.'
-        );
-      }
-    });
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'Unable to load dashboard data.'
+          );
+
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  get totalStockUnits(): number {
+    return this.stocks.reduce(
+      (total, stock) => total + Number(stock.quantity || 0),
+      0
+    );
+  }
+
+  get totalSales(): number {
+    return this.bills.reduce(
+      (total, bill) => total + Number(bill.totalAmount || 0),
+      0
+    );
   }
 
   // -------------------------
-  // GROCERY SEARCH & FILTER
+  // GROCERY FILTERING
   // -------------------------
 
   get groceryCategories(): string[] {
@@ -176,9 +184,7 @@ export class AdminDashboardComponent implements OnInit {
   }
 
   get filteredGroceries(): Grocery[] {
-    const search = this.grocerySearchTerm
-      .trim()
-      .toLowerCase();
+    const search = this.grocerySearchTerm.trim().toLowerCase();
 
     return this.groceries.filter(grocery => {
       const matchesSearch =
@@ -202,6 +208,7 @@ export class AdminDashboardComponent implements OnInit {
     this.groceryService.getAllGroceries().subscribe({
       next: data => {
         this.groceries = data ?? [];
+        this.cdr.detectChanges();
       },
       error: error => {
         console.error('Unable to load groceries:', error);
@@ -210,6 +217,8 @@ export class AdminDashboardComponent implements OnInit {
           error,
           'Unable to load groceries.'
         );
+
+        this.cdr.detectChanges();
       }
     });
   }
@@ -218,7 +227,6 @@ export class AdminDashboardComponent implements OnInit {
     this.editingGroceryId = null;
     this.groceryForm = this.emptyGroceryForm();
     this.showGroceryForm = true;
-
     this.clearMessages();
   }
 
@@ -233,7 +241,6 @@ export class AdminDashboardComponent implements OnInit {
     };
 
     this.showGroceryForm = true;
-
     this.clearMessages();
   }
 
@@ -243,139 +250,153 @@ export class AdminDashboardComponent implements OnInit {
     this.groceryForm = this.emptyGroceryForm();
   }
 
-  
-saveGrocery(): void {
-  const name = this.groceryForm.name.trim();
-  const category = this.groceryForm.category.trim();
-  const unit = this.groceryForm.unit.trim();
-  const price = Number(this.groceryForm.price);
+  saveGrocery(): void {
+    const name = this.groceryForm.name.trim();
+    const category = this.groceryForm.category.trim();
+    const unit = this.groceryForm.unit.trim();
+    const price = Number(this.groceryForm.price);
 
-  if (
-    !name ||
-    !category ||
-    !unit ||
-    !Number.isFinite(price) ||
-    price <= 0
-  ) {
-    this.errorMessage =
-      'Enter a valid grocery name, category, unit, and price greater than zero.';
-    return;
-  }
+    if (
+      !name ||
+      !category ||
+      !unit ||
+      !Number.isFinite(price) ||
+      price <= 0
+    ) {
+      this.errorMessage =
+        'Enter a valid grocery name, category, unit, and price greater than zero.';
+      return;
+    }
 
-  this.isSaving = true;
-  this.clearMessages();
+    if (this.isSaving) return;
 
-  const isNewGrocery = this.editingGroceryId === null;
+    const isNewGrocery = this.editingGroceryId === null;
+    const oldGrocery = this.groceries.find(
+      grocery => grocery.id === this.editingGroceryId
+    );
 
-  // Keep the original values before updating.
-  const oldGrocery = isNewGrocery
-    ? null
-    : this.groceries.find(
-        grocery => grocery.id === this.editingGroceryId
-      );
+    const request: GroceryRequest = {
+      name,
+      category,
+      unit,
+      price
+    };
 
-  const request: GroceryRequest = {
-    name,
-    category,
-    unit,
-    price
-  };
+    this.isSaving = true;
+    this.clearMessages();
 
-  const operation = isNewGrocery
-    ? this.groceryService.addGrocery(request)
-    : this.groceryService.updateGrocery(
-        this.editingGroceryId!,
-        request
-      );
+    const operation = isNewGrocery
+      ? this.groceryService.addGrocery(request)
+      : this.groceryService.updateGrocery(
+          this.editingGroceryId!,
+          request
+        );
 
-  operation.subscribe({
-    next: () => {
-      this.isSaving = false;
+    operation.pipe(
+      finalize(() => {
+        this.isSaving = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: response => {
+        const updatedGrocery = response as Grocery;
 
-      if (isNewGrocery) {
-        this.successMessage = 'Grocery added successfully!';
-      } else {
-        const changes: string[] = [];
+        if (updatedGrocery?.id != null) {
+          this.groceries = isNewGrocery
+            ? [...this.groceries, updatedGrocery]
+            : this.groceries.map(item =>
+                item.id === updatedGrocery.id ? updatedGrocery : item
+              );
+        }
 
-        if (oldGrocery) {
+        let message = isNewGrocery
+          ? `${name} added successfully.`
+          : `${name} updated successfully.`;
+
+        if (!isNewGrocery && oldGrocery) {
+          const changes: string[] = [];
+
           if (oldGrocery.name !== name) {
-            changes.push(
-              `Name: ${oldGrocery.name} → ${name}`
-            );
+            changes.push(`Name: ${oldGrocery.name} → ${name}`);
           }
 
           if (oldGrocery.category !== category) {
-            changes.push(
-              `Category: ${oldGrocery.category} → ${category}`
-            );
+            changes.push(`Category: ${oldGrocery.category} → ${category}`);
           }
 
           if (Number(oldGrocery.price) !== price) {
-            changes.push(
-              `Price: ₹${Number(oldGrocery.price).toFixed(2)} → ₹${price.toFixed(2)}`
-            );
+            changes.push(`Price: ₹${oldGrocery.price} → ₹${price}`);
           }
 
           if (oldGrocery.unit !== unit) {
-            changes.push(
-              `Unit: ${oldGrocery.unit} → ${unit}`
-            );
+            changes.push(`Unit: ${oldGrocery.unit} → ${unit}`);
+          }
+
+          if (changes.length) {
+            message += ` Changes: ${changes.join(' | ')}.`;
           }
         }
 
-        this.successMessage = changes.length > 0
-          ? `Grocery "${name}" updated successfully! Changes: ${changes.join(' | ')}`
-          : `Grocery "${name}" saved successfully. No values were changed.`;
+        this.cancelGroceryForm();
+        this.successMessage = message;
+        this.errorMessage = '';
+
+        this.loadGroceries();
+        this.cdr.detectChanges();
+      },
+      error: error => {
+        console.error('Unable to save grocery:', error);
+
+        this.errorMessage = this.getErrorMessage(
+          error,
+          'Unable to save grocery.'
+        );
+
+        this.cdr.detectChanges();
       }
-
-      this.cancelGroceryForm();
-      this.loadGroceries();
-    },
-
-    error: error => {
-      this.isSaving = false;
-
-      console.error('Unable to save grocery:', error);
-
-      this.errorMessage = this.getErrorMessage(
-        error,
-        'Unable to save grocery.'
-      );
-    }
-  });
-}
+    });
+  }
 
   deleteGrocery(grocery: Grocery): void {
-
     const confirmed = window.confirm(
       `Are you sure you want to delete ${grocery.name}?`
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed || this.isSaving) return;
 
+    this.isSaving = true;
     this.clearMessages();
 
-    this.groceryService.deleteGrocery(grocery.id).subscribe({
-      next: () => {
+    this.groceryService.deleteGrocery(grocery.id)
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.groceries = this.groceries.filter(
+            item => item.id !== grocery.id
+          );
 
-        this.successMessage =
-          `${grocery.name} deleted successfully.`;
+          this.successMessage =
+            `${grocery.name} deleted successfully.`;
 
-        this.loadGroceries();
-      },
+          this.errorMessage = '';
+          this.cdr.detectChanges();
+        },
+        error: error => {
+          console.error('Unable to delete grocery:', error);
 
-      error: error => {
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'Unable to delete grocery. Check whether stock or billing records depend on it.'
+          );
 
-        console.error('Unable to delete grocery:', error);
-
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'Unable to delete grocery. Check whether stock or billing records depend on it.'
-        );
-      }
-    });
+          this.cdr.detectChanges();
+        }
+      });
   }
 
   // -------------------------
@@ -386,12 +407,17 @@ saveGrocery(): void {
     this.stockService.getAllStocks().subscribe({
       next: data => {
         this.stocks = data ?? [];
+        this.cdr.detectChanges();
       },
       error: error => {
+        console.error('Unable to load stocks:', error);
+
         this.errorMessage = this.getErrorMessage(
           error,
           'Unable to load stock records.'
         );
+
+        this.cdr.detectChanges();
       }
     });
   }
@@ -400,7 +426,6 @@ saveGrocery(): void {
     this.editingStockId = null;
     this.stockForm = this.emptyStockForm();
     this.showStockForm = true;
-
     this.clearMessages();
   }
 
@@ -414,86 +439,148 @@ saveGrocery(): void {
     };
 
     this.showStockForm = true;
-
     this.clearMessages();
   }
 
+  cancelStockForm(): void {
+    this.showStockForm = false;
+    this.editingStockId = null;
+    this.stockForm = this.emptyStockForm();
+  }
+
   saveStock(): void {
+    const groceryId = Number(this.stockForm.groceryId);
+    const location = this.stockForm.location.trim();
+    const quantity = Number(this.stockForm.quantity);
 
     if (
-      !this.stockForm.groceryId ||
-      !this.stockForm.location.trim() ||
-      !Number.isInteger(Number(this.stockForm.quantity)) ||
-      this.stockForm.quantity < 0
+      !groceryId ||
+      !location ||
+      !Number.isInteger(quantity) ||
+      quantity < 0
     ) {
       this.errorMessage =
         'Select a grocery and enter a valid location and whole-number quantity.';
-
+      this.cdr.detectChanges();
       return;
     }
 
-    if (this.isSaving) {
-      return;
-    }
-
-    this.isSaving = true;
-    this.clearMessages();
+    if (this.isSaving) return;
 
     const isNewStock = this.editingStockId === null;
 
+    const oldStock = isNewStock
+      ? null
+      : this.stocks.find(stock => stock.id === this.editingStockId);
+
     const request: StockRequest = {
-      groceryId: Number(this.stockForm.groceryId),
-      location: this.stockForm.location.trim(),
-      quantity: Number(this.stockForm.quantity)
+      groceryId,
+      location,
+      quantity
     };
+
+    this.isSaving = true;
+    this.clearMessages();
+    this.cdr.detectChanges();
 
     const operation = isNewStock
       ? this.stockService.addStock(request)
-      : this.stockService.updateStock(
-          this.editingStockId!,
-          {
-            location: request.location,
-            quantity: request.quantity
+      : this.stockService.updateStock(this.editingStockId!, {
+          location,
+          quantity
+        });
+
+    operation.pipe(
+      finalize(() => {
+        this.isSaving = false;
+        this.cdr.detectChanges();
+      })
+    ).subscribe({
+      next: updatedStock => {
+        if (!updatedStock || updatedStock.id == null) {
+          this.errorMessage =
+            'The server did not return a valid stock record.';
+          this.cdr.detectChanges();
+          return;
+        }
+
+        if (isNewStock) {
+          this.stocks = [
+            ...this.stocks.filter(item => item.id !== updatedStock.id),
+            updatedStock
+          ];
+        } else {
+          this.stocks = this.stocks.map(item =>
+            item.id === updatedStock.id ? updatedStock : item
+          );
+        }
+
+        let message: string;
+
+        if (isNewStock) {
+          message =
+            `Stock added successfully! ${updatedStock.groceryName}: ` +
+            `${updatedStock.quantity} units at ${updatedStock.location}.`;
+        } else {
+          const changes: string[] = [];
+
+          if (oldStock) {
+            if (oldStock.location !== updatedStock.location) {
+              changes.push(
+                `Location: ${oldStock.location} → ${updatedStock.location}`
+              );
+            }
+
+            if (oldStock.quantity !== updatedStock.quantity) {
+              changes.push(
+                `Quantity: ${oldStock.quantity} → ${updatedStock.quantity}`
+              );
+            }
           }
-        );
 
-    operation.subscribe({
-      next: () => {
+          message = changes.length
+            ? `Stock updated successfully! ${changes.join(' | ')}`
+            : 'Stock record saved successfully. No values were changed.';
+        }
 
-        this.isSaving = false;
-        this.showStockForm = false;
+        this.cancelStockForm();
+        this.successMessage = message;
+        this.errorMessage = '';
 
-        this.successMessage = isNewStock
-          ? 'Stock added successfully.'
-          : 'Stock updated successfully.';
+        // Fetch the latest server records after updating the local table.
+        this.refreshStocksAfterMutation();
 
-        this.editingStockId = null;
-        this.stockForm = this.emptyStockForm();
-
-        this.loadStocks();
+        this.cdr.detectChanges();
       },
-
       error: error => {
-
-        this.isSaving = false;
+        console.error('Unable to save stock:', error);
 
         this.errorMessage = this.getErrorMessage(
           error,
-          'Unable to save stock.'
+          'Unable to save stock record.'
         );
+
+        this.cdr.detectChanges();
       }
     });
   }
 
+  // -------------------------
+  // STOCK ADJUSTMENT
+  // -------------------------
+
   startStockAdjustment(stock: Stock): void {
     this.adjustmentStockId = stock.id;
     this.adjustmentChange = 0;
-
     this.clearMessages();
   }
 
-  applyStockAdjustment(stock: Stock): void {
+  cancelStockAdjustment(): void {
+    this.adjustmentStockId = null;
+    this.adjustmentChange = 0;
+  }
 
+  applyStockAdjustment(stock: Stock): void {
     if (
       this.adjustmentStockId !== stock.id ||
       !Number.isInteger(this.adjustmentChange) ||
@@ -501,119 +588,176 @@ saveGrocery(): void {
     ) {
       this.errorMessage =
         'Enter a non-zero whole number to adjust stock.';
-
+      this.cdr.detectChanges();
       return;
     }
 
-    this.stockService.adjustStock(
-      stock.id,
-      this.adjustmentChange
-    ).subscribe({
-      next: () => {
+    if (this.isSaving) return;
 
-        this.successMessage = 'Stock adjusted successfully.';
+    const change = this.adjustmentChange;
+    const previousQuantity = stock.quantity;
 
-        this.adjustmentStockId = null;
-        this.adjustmentChange = 0;
+    this.isSaving = true;
+    this.clearMessages();
+    this.cdr.detectChanges();
 
-        this.loadStocks();
-      },
+    this.stockService.adjustStock(stock.id, change)
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: updatedStock => {
+          if (!updatedStock || updatedStock.id == null) {
+            this.errorMessage =
+              'The server did not return a valid stock record.';
+            this.cdr.detectChanges();
+            return;
+          }
 
-      error: error => {
+          this.stocks = this.stocks.map(item =>
+            item.id === updatedStock.id ? updatedStock : item
+          );
 
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'Unable to adjust stock.'
-        );
-      }
-    });
+          this.cancelStockAdjustment();
+
+          this.successMessage =
+            `${updatedStock.groceryName} stock adjusted successfully: ` +
+            `${previousQuantity} → ${updatedStock.quantity} units ` +
+            `(${change > 0 ? '+' : ''}${change}).`;
+
+          this.errorMessage = '';
+
+          this.refreshStocksAfterMutation();
+          this.cdr.detectChanges();
+        },
+        error: error => {
+          console.error('Unable to adjust stock:', error);
+
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'Unable to adjust stock. Check that the resulting quantity will not be negative.'
+          );
+
+          this.cdr.detectChanges();
+        }
+      });
   }
 
-  deleteStock(stock: Stock): void {
+  // -------------------------
+  // DELETE STOCK
+  // -------------------------
 
+  deleteStock(stock: Stock): void {
     const confirmed = window.confirm(
       `Delete stock record for ${stock.groceryName} at ${stock.location}?`
     );
 
-    if (!confirmed) {
-      return;
-    }
+    if (!confirmed || this.isSaving) return;
 
-    this.stockService.deleteStock(stock.id).subscribe({
-      next: () => {
+    this.isSaving = true;
+    this.clearMessages();
+    this.cdr.detectChanges();
 
-        this.successMessage =
-          'Stock record deleted successfully.';
+    this.stockService.deleteStock(stock.id)
+      .pipe(
+        finalize(() => {
+          this.isSaving = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.stocks = this.stocks.filter(
+            item => item.id !== stock.id
+          );
 
-        this.loadStocks();
+          this.successMessage =
+            `Stock record for ${stock.groceryName} at ${stock.location} ` +
+            `(${stock.quantity} units) deleted successfully.`;
+
+          this.errorMessage = '';
+
+          this.refreshStocksAfterMutation();
+          this.cdr.detectChanges();
+        },
+        error: error => {
+          console.error('Unable to delete stock:', error);
+
+          this.errorMessage = this.getErrorMessage(
+            error,
+            'Unable to delete stock record.'
+          );
+
+          this.cdr.detectChanges();
+        }
+      });
+  }
+
+  // Re-fetch the authoritative stock list after a successful mutation.
+  // This method deliberately does not clear successMessage.
+  private refreshStocksAfterMutation(): void {
+    this.stockService.getAllStocks().subscribe({
+      next: data => {
+        this.stocks = data ?? [];
+        this.cdr.detectChanges();
       },
-
       error: error => {
+        console.error('Unable to refresh stock records:', error);
 
-        this.errorMessage = this.getErrorMessage(
-          error,
-          'Unable to delete stock record.'
-        );
+        // Keep the successful operation message visible.
+        this.cdr.detectChanges();
       }
     });
   }
 
   // -------------------------
-  // BILLING / CUSTOMER ORDERS
+  // CUSTOMER ORDERS / BILLING
   // -------------------------
 
   loadBills(): void {
     this.billingService.getAllBills().subscribe({
       next: data => {
         this.bills = data ?? [];
+        this.cdr.detectChanges();
       },
       error: error => {
+        console.error('Unable to load bills:', error);
+
         this.errorMessage = this.getErrorMessage(
           error,
           'Unable to load customer orders.'
         );
+
+        this.cdr.detectChanges();
       }
     });
   }
 
   viewBill(bill: Billing): void {
-
     this.selectedBill = null;
     this.clearMessages();
 
     this.billingService.getBillById(bill.billingId).subscribe({
       next: data => {
         this.selectedBill = data;
+        this.cdr.detectChanges();
       },
       error: error => {
         this.errorMessage = this.getErrorMessage(
           error,
           'Unable to load bill details.'
         );
+
+        this.cdr.detectChanges();
       }
     });
   }
 
   closeBillDetails(): void {
     this.selectedBill = null;
-  }
-
-  // -------------------------
-  // DASHBOARD CALCULATIONS
-  // -------------------------
-
-  get totalStockUnits(): number {
-    return this.stocks.reduce(
-      (total, stock) => total + stock.quantity,
-      0
-    );
-  }
-
-  get totalSales(): number {
-    return this.bills.reduce(
-      (total, bill) => total + Number(bill.totalAmount),
-      0
-    );
   }
 
   // -------------------------

@@ -16,6 +16,8 @@ import { PagePlaceholderComponent } from './shared/components/page-placeholder/p
 import { customerGuard } from './core/guards/customer.guard';
 import { adminGuard } from './core/guards/admin.guard';
 
+import { AdminAnalyticsComponent } from './pages/admin-analytics/admin-analytics';
+
 export const routes: Routes = [
 
   // Public pages
@@ -63,6 +65,12 @@ export const routes: Routes = [
     component: BillDetailsComponent,
     canActivate: [customerGuard]
   },
+
+  {
+  path: 'admin/analytics',
+  component: AdminAnalyticsComponent,
+  canActivate: [adminGuard]
+},
 
   // Admin page
   {
